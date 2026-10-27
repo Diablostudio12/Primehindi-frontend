@@ -105,6 +105,39 @@
   window.addEventListener('storage', syncHeader);
   window.addEventListener('hashchange', () => { syncHeader(); mountStats(); });
   document.addEventListener('prime-hindi-account-changed', syncHeader);
+  const header = document.querySelector('body > header');
+  const accountButton = document.getElementById('accountBtn');
+  const notificationButton = document.getElementById('headerNotifications');
+  const ageToggle = document.getElementById('headerAgeToggle');
+  if (header && accountButton && notificationButton && ageToggle) {
+    accountButton.insertAdjacentElement('afterend', notificationButton);
+    notificationButton.insertAdjacentElement('afterend', ageToggle);
+  }
+  if (notificationButton && !notificationButton.dataset.wired) {
+    notificationButton.dataset.wired = '1';
+    notificationButton.addEventListener('click', () => {
+      const existing = document.getElementById('pdiNotifToggle');
+      if (existing) existing.click();
+      else {
+        const panel = document.getElementById('pdiNotificationWidget');
+        if (panel) panel.scrollIntoView({behavior:'smooth',block:'end'});
+        else window.dispatchEvent(new CustomEvent('prime-hindi-open-notifications'));
+      }
+    });
+  }
+  if (ageToggle && !ageToggle.dataset.wired) {
+    ageToggle.dataset.wired = '1';
+    const key = 'primeHindi18PlusEnabled';
+    const applyAge = value => {
+      ageToggle.setAttribute('aria-pressed', value ? 'true' : 'false');
+      document.body.classList.toggle('ph-adult-content-enabled', !!value);
+      try { localStorage.setItem(key, value ? '1' : '0'); } catch {}
+    };
+    let enabled = false;
+    try { enabled = localStorage.getItem(key) === '1'; } catch {}
+    applyAge(enabled);
+    ageToggle.addEventListener('click', () => applyAge(ageToggle.getAttribute('aria-pressed') !== 'true'));
+  }
   syncHeader();
   if (token()) {
     fetch('/api/me', { headers: { Authorization: 'Bearer ' + token() }, cache: 'no-store' })
