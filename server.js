@@ -12,9 +12,13 @@ const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 const port = process.env.PORT || 3000;
+// Prefer Railway's service-reference URL so the frontend targets the
+// backend service in this split Prime Hindi project. Keep BACKEND_URL as a
+// fallback for non-Railway/local deployments.
 const backendUrl =
+  process.env.RAILWAY_SERVICE_PRIMEHINDI_BACKEND_URL ||
   process.env.BACKEND_URL ||
-  "https://primordial-streaming-backend-production.up.railway.app";
+  "https://primehindi-backend-production.up.railway.app";
 const PROXY_SECRET = process.env.PROXY_SHARED_SECRET || "";
 const MAX_BODY = 9 * 1024 * 1024;
 const seo = createSeo({ backendUrl, secret: PROXY_SECRET });
