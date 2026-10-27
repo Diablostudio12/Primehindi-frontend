@@ -13,40 +13,19 @@
     if (!button) return;
     const signedIn = !!token();
     const user = readUser();
-    const name = user.display_name || user.displayName || 'My Profile';
-    if (!signedIn) {
-      button.href = '#/signin';
-      button.classList.remove('account-signed-in');
-      button.textContent = 'Sign in';
-      const logout = document.getElementById('accountLogoutBtn');
-      if (logout) logout.remove();
-      return;
-    }
+    const name = user.display_name || user.displayName || user.username || 'User';
     const letter = initial(name);
-    const color = colors[(letter.charCodeAt(0) || 65) % colors.length];
-    button.href = '#/profile';
-    button.classList.add('account-signed-in');
-    button.setAttribute('aria-label', 'Profile: ' + name);
-    button.title = name;
-    button.innerHTML = '<span class="ph-header-avatar" style="--avatar-color:' + color + '">' + escapeText(letter) + '</span><span class="ph-header-account-name">' + escapeText(name) + '</span>';
-    let logout = document.getElementById('accountLogoutBtn');
-    if (!logout) {
-      logout = document.createElement('button');
-      logout.id = 'accountLogoutBtn';
-      logout.type = 'button';
-      logout.className = 'ib ph-header-logout';
-      logout.setAttribute('aria-label', 'Log out');
-      logout.title = 'Log out';
-      logout.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M21 19V5a2 2 0 0 0-2-2h-5"/></svg>';
-      logout.addEventListener('click', () => {
-        localStorage.removeItem('pdi_stream_token');
-        localStorage.removeItem('pdi_stream_user');
-        syncHeader();
-        if (location.hash !== '#/signin') location.hash = '#/signin';
-        else document.dispatchEvent(new Event('prime-hindi-account-changed'));
-      });
-      button.insertAdjacentElement('afterend', logout);
-    }
+    const photo = user.avatarUrl || user.avatar_url || user.profile_photo_url || user.avatar || '';
+    button.href = signedIn ? '#/profile' : '#/signin';
+    button.classList.add('account-avatar-only');
+    button.classList.toggle('account-signed-in', signedIn);
+    button.setAttribute('aria-label', signedIn ? 'Your profile' : 'Sign in');
+    button.title = signedIn ? 'Your profile' : 'Sign in';
+    button.innerHTML = photo
+      ? '<img class="header-account-avatar" src="' + String(photo).replace(/[&<>"]/g, '') + '" alt="" onerror="this.outerHTML=\'<span class=&quot;header-account-initial&quot;>' + escapeText(letter) + '</span>\'">'
+      : '<span class="header-account-initial">' + escapeText(letter) + '</span>';
+    const logout = document.getElementById('accountLogoutBtn');
+    if (logout) logout.remove();
   };
   const setText = (element, value) => { if (element && element.textContent !== value) element.textContent = value; };
   const localCount = (key, uniqueAnime) => {
@@ -101,7 +80,7 @@
   };
   const style = document.createElement('style');
   style.textContent = `
-    header #accountBtn.account-signed-in{display:inline-flex;align-items:center;gap:8px;max-width:min(220px,34vw);padding:5px 10px 5px 6px}
+    header #accountBtn.account-signed-in{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;max-width:42px;padding:0;border-radius:50%;overflow:hidden}header #accountBtn .ph-header-account-name{display:none!important}
     .ph-header-avatar{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--avatar-color,#2F6BFF);color:#fff;font:800 14px/1 Sora,Inter,sans-serif;border:1px solid #ffffff35;box-shadow:0 3px 12px #0004}
     .ph-header-account-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
     .ph-header-logout{flex:none;width:36px;height:38px;border:1px solid var(--ln);border-radius:11px;color:var(--sv);background:var(--cd)}
@@ -116,7 +95,7 @@
     .ph-watch-stats-grid article>span{font-size:10px;color:#aab8d0}
     .ph-watch-stats-grid article>strong{font:800 clamp(20px,4vw,27px)/1.1 Sora,Inter,sans-serif;color:#fff;overflow-wrap:anywhere}
     .ph-watch-stats-grid article>small{font-size:9px;line-height:1.35}
-    @media(max-width:430px){header #accountBtn.account-signed-in{gap:6px;padding:4px 7px 4px 4px;max-width:38vw}header #accountBtn .ph-header-avatar{width:30px;height:30px}header #accountBtn .ph-header-account-name{max-width:23vw;font-size:11px}.ph-header-logout{width:32px;height:34px}.ph-watch-stats{padding:13px;border-radius:16px}.ph-watch-stats-grid{gap:6px}.ph-watch-stats-grid article{padding:10px 7px}.ph-watch-stats-grid article>span{font-size:9px}.ph-watch-stats-grid article>small{font-size:8px}}
+    @media(max-width:430px){header #accountBtn.account-signed-in{width:36px;height:36px;min-width:36px;max-width:36px;padding:0}header #accountBtn .ph-header-avatar{width:100%;height:100%}.ph-header-logout{display:none!important}.ph-watch-stats{padding:13px;border-radius:16px}.ph-watch-stats-grid{gap:6px}.ph-watch-stats-grid article{padding:10px 7px}.ph-watch-stats-grid article>span{font-size:9px}.ph-watch-stats-grid article>small{font-size:8px}}
   `;
   document.head.appendChild(style);
   const app = document.getElementById('app');
