@@ -12,13 +12,20 @@ const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 const port = process.env.PORT || 3000;
-// Prefer Railway's service-reference URL so the frontend targets the
-// backend service in this split Prime Hindi project. Keep BACKEND_URL as a
-// fallback for non-Railway/local deployments.
-const backendUrl =
-  process.env.RAILWAY_SERVICE_PRIMEHINDI_BACKEND_URL ||
-  process.env.BACKEND_URL ||
-  "https://primehindi-backend-production.up.railway.app";
+// Use the backend's verified public HTTPS origin. Railway service-reference
+// variables can be private hostnames rather than absolute URLs, which makes
+// fetch(new URL(...)) fail and returns "Backend connection failed".
+// Preserve BACKEND_URL only when it explicitly points to this verified backend.
+const VERIFIED_BACKEND_URL = "https://primehindi-backend-production.up.railway.app";
+const backendUrl = (() => {
+  try {
+    const configured = process.env.BACKEND_URL ? new URL(process.env.BACKEND_URL) : null;
+    if (configured?.protocol === "https:" && configured.hostname === "primehindi-backend-production.up.railway.app") {
+      return configured.origin;
+    }
+  } catch {}
+  return VERIFIED_BACKEND_URL;
+})();
 const PROXY_SECRET = process.env.PROXY_SHARED_SECRET || "";
 const MAX_BODY = 9 * 1024 * 1024;
 const seo = createSeo({ backendUrl, secret: PROXY_SECRET });
