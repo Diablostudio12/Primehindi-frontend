@@ -48,6 +48,7 @@
       button.insertAdjacentElement('afterend', logout);
     }
   };
+  const setText = (element, value) => { if (element && element.textContent !== value) element.textContent = value; };
   const localCount = (key, uniqueAnime) => {
     try {
       const rows = JSON.parse(localStorage.getItem(key) || '[]');
@@ -70,8 +71,12 @@
       if (identity) identity.insertAdjacentElement('afterend', panel);
       else page.prepend(panel);
     }
-    panel.querySelector('[data-stat="history"]').textContent = String(localCount('primeHindiWatchHistory', true));
-    panel.querySelector('[data-stat="list"]').textContent = String(localCount('primeHindiWatchlist', true));
+    setText(panel.querySelector('[data-stat="history"]'), String(localCount('primeHindiWatchHistory', true)));
+    setText(panel.querySelector('[data-stat="list"]'), String(localCount('primeHindiWatchlist', true)));
+    // The app MutationObserver calls mountStats after DOM changes. Fetch once per
+    // profile panel and session token, otherwise this request's own DOM updates loop.
+    if (panel.dataset.statsToken === currentToken) return;
+    panel.dataset.statsToken = currentToken;
     try {
       const response = await fetch('/api/me/stats', { headers: { Authorization: 'Bearer ' + currentToken }, cache: 'no-store' });
       if (response.status === 401) {
@@ -85,10 +90,10 @@
       if (!response.ok) throw new Error('stats unavailable');
       const stats = await response.json();
       if (!panel.isConnected || token() !== currentToken) return;
-      panel.querySelector('[data-stat="episodes"]').textContent = String(Number(stats.episodes_started) || 0);
+      setText(panel.querySelector('[data-stat="episodes"]'), String(Number(stats.episodes_started) || 0));
     } catch {
       const item = panel.querySelector('[data-stat="episodes"]');
-      if (item) item.textContent = '—';
+      setText(item, '—');
     }
   };
   const style = document.createElement('style');
