@@ -75,7 +75,10 @@
     setText(panel.querySelector('[data-stat="list"]'), String(localCount('primeHindiWatchlist', true)));
     // The app MutationObserver calls mountStats after DOM changes. Fetch once per
     // profile panel and session token, otherwise this request's own DOM updates loop.
-    if (panel.dataset.statsToken === currentToken) return;
+    // Global guard survives profile-panel re-renders and duplicate script initializations.
+    // Keep stats to one request per auth token for this page lifetime.
+    if (window.__phStatsRequestToken === currentToken) return;
+    window.__phStatsRequestToken = currentToken;
     panel.dataset.statsToken = currentToken;
     try {
       const response = await fetch('/api/me/stats', { headers: { Authorization: 'Bearer ' + currentToken }, cache: 'no-store' });
