@@ -205,16 +205,22 @@ app.get("/home-discovery.js", (req, res, next) => {
   }
 });
 
-// Staff surfaces are separate pages; keep them out of the public SPA fallback.
-// Keep the classic full-featured content CMS as the primary admin experience.
+// Staff surfaces stay separate from the public SPA.
+// The upgraded staff portal is the canonical admin experience so Manga Library,
+// bulk episode upload, analytics, moderation and team tools are available at /admin.
+const staffPortalScripts = ["/admin-studios.js", "/admin-enhancements.js", "/admin-pro.js?v=1", "/admin-adult.js", "/admin-genres.js", "/admin-download.js"];
 app.get(["/admin", "/admin.html"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
-  servePage("admin.html", [])(req, res, next);
+  servePage("admin-portal.html", staffPortalScripts)(req, res, next);
 });
-// The staff-focused portal remains available separately for team/settings workflows.
 app.get(["/admin-portal", "/admin-portal.html"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
-  servePage("admin-portal.html", ["/admin-studios.js", "/admin-enhancements.js", "/admin-pro.js?v=1", "/admin-adult.js", "/admin-genres.js", "/admin-download.js"])(req, res, next);
+  servePage("admin-portal.html", staffPortalScripts)(req, res, next);
+});
+// Keep the previous CMS available as a non-primary fallback; no source is deleted.
+app.get(["/admin-classic", "/admin-classic.html"], (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  servePage("admin.html", [])(req, res, next);
 });
 app.get(["/editor", "/editor.html"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
