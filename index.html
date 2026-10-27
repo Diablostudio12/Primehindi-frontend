@@ -330,7 +330,12 @@ header #accountBtn~button,header #accountBtn~a{display:none!important}
  header #headerNotifications{width:36px!important;height:36px!important;flex-basis:36px!important;font-size:19px!important}
  header #accountBtn{width:36px!important;height:36px!important;min-width:36px!important;flex-basis:36px!important}
 }
-</style></head><body>
+/* Mobile header alignment: remove the empty gutter before the brand only. */
+@media(max-width:600px){
+  header{padding-left:0!important}
+  header a.ph-brand{margin-left:0!important;padding-left:0!important}
+  header a.ph-brand img#headerBrandLogo{margin-left:-8px!important}
+}</style></head><body>
 <header><a href="#/" class="lg ph-brand" aria-label="primehindi home"><img id="headerBrandLogo" class="header-brand-logo" alt="primehindi logo" style="display:none"></a>
 <nav><a href="#/">Home</a><a href="#/genres">Genres</a><a href="#/manga">Manga</a><a href="#/schedule">Schedule</a><a href="#/watchlist">Watchlist</a></nav><span class="sp"></span>
 <a class="ib" href="#/search" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
