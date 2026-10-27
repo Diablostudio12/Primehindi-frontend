@@ -206,20 +206,15 @@ app.get("/home-discovery.js", (req, res, next) => {
 });
 
 // Staff surfaces are separate pages; keep them out of the public SPA fallback.
-// The classic full-featured CMS is the canonical admin panel.
+// Keep the classic full-featured content CMS as the primary admin experience.
 app.get(["/admin", "/admin.html"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
   servePage("admin.html", [])(req, res, next);
 });
-// Old portal URLs now open the classic CMS instead of the simplified dashboard.
-app.get(["/admin-portal", "/admin-portal.html"], (req, res) => {
+// The staff-focused portal remains available separately for team/settings workflows.
+app.get(["/admin-portal", "/admin-portal.html"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
-  res.redirect(302, "/admin");
-});
-// Keep the newer staff portal available separately if needed.
-app.get(["/staff-portal", "/staff-portal.html"], (req, res, next) => {
-  res.set("Cache-Control", "no-store");
-  servePage("admin-portal.html", ["/admin-studios.js", "/admin-enhancements.js", "/admin-pro.js?v=1", "/admin-adult.js", "/admin-download.js"])(req, res, next);
+  servePage("admin-portal.html", ["/admin-studios.js", "/admin-enhancements.js", "/admin-pro.js?v=1", "/admin-adult.js", "/admin-genres.js", "/admin-download.js"])(req, res, next);
 });
 app.get(["/editor", "/editor.html"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
