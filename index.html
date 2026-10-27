@@ -335,6 +335,15 @@ header #accountBtn~button,header #accountBtn~a{display:none!important}
   header{padding-left:0!important}
   header a.ph-brand{margin-left:0!important;padding-left:0!important}
   header a.ph-brand img#headerBrandLogo{margin-left:-8px!important}
+}/* FINAL mobile header alignment override: counteract legacy padding and transparent logo gutter. */
+@media(max-width:600px){
+  header{padding-left:0!important;padding-right:8px!important;gap:7px!important}
+  header a.lg.ph-brand{margin:0!important;padding:0!important;flex:0 0 auto!important;width:clamp(130px,34vw,160px)!important;max-width:none!important;overflow:visible!important}
+  header a.lg.ph-brand img#headerBrandLogo{display:block!important;margin-left:-18px!important;transform:none!important;width:100%!important;max-width:none!important;object-fit:contain!important;object-position:left center!important}
+}
+@media(max-width:390px){
+  header a.lg.ph-brand{width:clamp(124px,34vw,138px)!important}
+  header a.lg.ph-brand img#headerBrandLogo{margin-left:-16px!important}
 }</style></head><body>
 <header><a href="#/" class="lg ph-brand" aria-label="primehindi home"><img id="headerBrandLogo" class="header-brand-logo" alt="primehindi logo" style="display:none"></a>
 <nav><a href="#/">Home</a><a href="#/genres">Genres</a><a href="#/manga">Manga</a><a href="#/schedule">Schedule</a><a href="#/watchlist">Watchlist</a></nav><span class="sp"></span>
