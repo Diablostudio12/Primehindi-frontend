@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#0A0D14"/>
-<rect x="28" y="28" width="456" height="456" rx="96" fill="#111622" stroke="#2F6BFF" stroke-width="12"/>
-<path d="M126 352V160h48l92 112V160h48v192h-48l-92-112v112z" fill="#fff"/>
-<circle cx="386" cy="142" r="38" fill="#2F6BFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Prime Hindi">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101827"/><stop offset="1" stop-color="#080b13"/></linearGradient><linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#7b61ff"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect x="22" y="22" width="468" height="468" rx="94" fill="none" stroke="url(#accent)" stroke-width="12"/>
+<path d="M112 378V134h130c91 0 139 43 139 119s-48 119-139 119h-55v6zm75-76h51c45 0 67-16 67-49s-22-49-67-49h-51z" fill="#f7f8ff"/>
+<path d="M300 282l72 44-72 44z" fill="#68e7ff"/>
+<circle cx="394" cy="112" r="28" fill="#2f6bff"/>
 </svg>
