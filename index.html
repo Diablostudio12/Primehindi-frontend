@@ -441,51 +441,27 @@ if ("serviceWorker" in navigator) {
 
 <script src="/account-enhancements.js"></script>
 
+
 <style id="primehindi-mobile-header-reference">
-/* Match the compact mobile header: brand, 18+ switch, notification bell, profile. */
+/* Compact mobile header matching the supplied reference screenshot. */
 @media (max-width: 600px) {
-  body > header, header {
-    display: flex !important;
-    align-items: center !important;
-    flex-wrap: nowrap !important;
-    min-height: 72px !important;
-    gap: 7px !important;
-    padding: 10px 10px !important;
-    box-sizing: border-box !important;
-  }
-  header .ph-brand {
-    flex: 1 1 auto !important;
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    overflow: hidden !important;
-    padding: 0 !important;
-  }
-  header .header-brand-logo {
-    display: block !important;
-    height: 34px !important;
-    width: auto !important;
-    max-width: 100% !important;
-    object-fit: contain !important;
-  }
-  header #headerAgeToggle { flex: 0 0 auto !important; height: 36px !important; }
-  header #headerNotifications {
-    display: inline-flex !important;
-    flex: 0 0 36px !important;
-    width: 36px !important;
-    height: 36px !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-radius: 50% !important;
-    font-size: 19px !important;
-  }
-  header #accountBtn {
-    display: inline-flex !important;
-    flex: 0 0 36px !important;
-    width: 36px !important;
-    min-width: 36px !important;
-    height: 36px !important;
-  }
+  header { display:flex!important; align-items:center!important; flex-wrap:nowrap!important; gap:8px!important; padding:10px 12px!important; min-height:72px!important; overflow:hidden!important; box-sizing:border-box!important; }
+  header > a.ph-brand { display:flex!important; flex:1 1 auto!important; width:auto!important; min-width:0!important; max-width:40%!important; margin:0!important; padding:0!important; overflow:visible!important; }
+  header > a.ph-brand img#headerBrandLogo { display:block!important; width:100%!important; max-width:100%!important; height:42px!important; margin:0!important; transform:none!important; object-fit:contain!important; object-position:left center!important; }
+  header nav, header .sp, header a[aria-label="Search"], header #mb { display:none!important; }
+  header #headerAgeToggle { display:inline-flex!important; flex:0 0 auto!important; height:36px!important; padding:0 8px!important; gap:5px!important; font-size:12px!important; }
+  header #headerAgeToggle i { width:27px!important; height:16px!important; }
+  header #headerAgeToggle i:after { width:12px!important; height:12px!important; }
+  header #headerNotifications { display:inline-flex!important; flex:0 0 40px!important; width:40px!important; height:40px!important; align-items:center!important; justify-content:center!important; border-radius:50%!important; background:#17233b!important; border:1px solid #253451!important; font-size:20px!important; }
+  header #accountBtn { display:inline-flex!important; flex:0 0 42px!important; width:42px!important; min-width:42px!important; height:42px!important; align-items:center!important; justify-content:center!important; border-radius:50%!important; }
+}
+@media (max-width: 390px) {
+  header { gap:6px!important; padding-left:8px!important; padding-right:8px!important; }
+  header > a.ph-brand { max-width:38%!important; }
+  header > a.ph-brand img#headerBrandLogo { height:36px!important; }
+  header #headerAgeToggle { padding:0 6px!important; gap:4px!important; }
+  header #headerNotifications { flex-basis:36px!important; width:36px!important; height:36px!important; }
+  header #accountBtn { flex-basis:36px!important; width:36px!important; min-width:36px!important; height:36px!important; }
 }
 </style>
 </body></html>
