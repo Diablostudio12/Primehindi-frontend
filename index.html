@@ -440,4 +440,52 @@ if ("serviceWorker" in navigator) {
 </script>
 
 <script src="/account-enhancements.js"></script>
+
+<style id="primehindi-mobile-header-reference">
+/* Match the compact mobile header: brand, 18+ switch, notification bell, profile. */
+@media (max-width: 600px) {
+  body > header, header {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    min-height: 72px !important;
+    gap: 7px !important;
+    padding: 10px 10px !important;
+    box-sizing: border-box !important;
+  }
+  header .ph-brand {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+  header .header-brand-logo {
+    display: block !important;
+    height: 34px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+  }
+  header #headerAgeToggle { flex: 0 0 auto !important; height: 36px !important; }
+  header #headerNotifications {
+    display: inline-flex !important;
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 50% !important;
+    font-size: 19px !important;
+  }
+  header #accountBtn {
+    display: inline-flex !important;
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+  }
+}
+</style>
 </body></html>
