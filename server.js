@@ -12,19 +12,18 @@ const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 const port = process.env.PORT || 3000;
-// Use the backend's verified public HTTPS origin. Railway service-reference
-// variables can be private hostnames rather than absolute URLs, which makes
-// fetch(new URL(...)) fail and returns "Backend connection failed".
-// Preserve BACKEND_URL only when it explicitly points to this verified backend.
-const VERIFIED_BACKEND_URL = "https://primehindi-backend-production.up.railway.app";
+// Backend API hosting is separate from the Neon database. Configure the
+// public HTTPS API origin with BACKEND_URL in the frontend host environment.
+// Keep the previous Railway API as a fallback for existing deployments.
+const DEFAULT_BACKEND_URL = "https://primehindi-backend-production.up.railway.app";
 const backendUrl = (() => {
   try {
     const configured = process.env.BACKEND_URL ? new URL(process.env.BACKEND_URL) : null;
-    if (configured?.protocol === "https:" && configured.hostname === "primehindi-backend-production.up.railway.app") {
+    if (configured?.protocol === "https:" && configured.hostname && !configured.username && !configured.password) {
       return configured.origin;
     }
   } catch {}
-  return VERIFIED_BACKEND_URL;
+  return DEFAULT_BACKEND_URL;
 })();
 const PROXY_SECRET = process.env.PROXY_SHARED_SECRET || "";
 const MAX_BODY = 9 * 1024 * 1024;
