@@ -14,8 +14,8 @@ app.set("trust proxy", 1);
 const port = process.env.PORT || 3000;
 // Backend API hosting is separate from the Neon database. Configure the
 // public HTTPS API origin with BACKEND_URL in the frontend host environment.
-// Keep the previous Railway API as a fallback for existing deployments.
-const DEFAULT_BACKEND_URL = "https://primehindi-backend-production.up.railway.app";
+// Cloudflare Worker is the canonical API origin. Never fall back to a retired host.
+const DEFAULT_BACKEND_URL = "https://prime-hindi-edge.primehindi.workers.dev";
 const backendUrl = (() => {
   try {
     const configured = process.env.BACKEND_URL ? new URL(process.env.BACKEND_URL) : null;
@@ -40,7 +40,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// 301: any other host (old Railway domain, www) -> the main domain from SITE_URL.
+// 301: any other host (www, alternate domains) -> the main domain from SITE_URL.
 // Does nothing while SITE_URL is unset. /api and non-GET requests are never redirected.
 const SITE_ORIGIN = (() => {
   try {
@@ -52,7 +52,7 @@ const SITE_ORIGIN = (() => {
 app.use((req, res, next) => {
   if (!SITE_ORIGIN || !/^(GET|HEAD)$/.test(req.method) || req.path.startsWith("/api")) return next();
   const host = String(req.get("host") || "").toLowerCase();
-  if (!host || host === new URL(SITE_ORIGIN).host || host === "healthcheck.railway.app") return next();
+  if (!host || host === new URL(SITE_ORIGIN).host) return next();
   return res.redirect(301, SITE_ORIGIN + req.originalUrl);
 });
 
