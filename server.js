@@ -29,6 +29,14 @@ const PROXY_SECRET = process.env.PROXY_SHARED_SECRET || "";
 const MAX_BODY = 9 * 1024 * 1024;
 const seo = createSeo({ backendUrl, secret: PROXY_SECRET });
 
+// Runtime patches below are string replacements on source files. If a pattern stops matching
+// (source changed), the patch would silently do nothing, so log it where Vercel logs show it.
+function patchOnce(label, text, search, replacement) {
+  const out = text.replace(search, replacement);
+  if (out === text) console.warn("[patch] not applied (no match): " + label);
+  return out;
+}
+
 // Security headers for every response (HTML, assets and the API proxy).
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -142,7 +150,9 @@ function servePage(file, scripts, decorate) {
         // query and never applies below 800px. Close the block right before the
         // "Header branding" comment. No-op once index.html itself is fixed.
         if (file === "index.html") {
-          html = html.replace(
+          html = patchOnce(
+            "index.html: close the unclosed @media(min-width:800px) block (expected once index.html itself is fixed)",
+            html,
             /(footer:before\{right:clamp\(0px,calc\(\(100vw - 1200px\)\/2\),90px\)\})(\r?\n\/\* Header branding: larger logo with no clipping \*\/)/,
             "$1}$2"
           );
@@ -188,13 +198,20 @@ let heroJs = null;
 app.get("/hero-desktop.js", (req, res, next) => {
   try {
     if (heroJs === null) {
-      heroJs = patchScript(
-        "hero-desktop.js",
-        fs
-          .readFileSync(path.join(__dirname, "hero-desktop.js"), "utf8")
-          .replace("max-width:1480px;padding-left:0;padding-right:0;box-sizing:border-box}", "max-width:1480px;box-sizing:border-box}")
-          .replace("z-index:5;background:rgba(255,255,255,.1)}", "z-index:5;opacity:0;pointer-events:none;background:rgba(255,255,255,.1)}")
+      let src = fs.readFileSync(path.join(__dirname, "hero-desktop.js"), "utf8");
+      src = patchOnce(
+        "hero-desktop.js: keep main side padding on the hero page",
+        src,
+        "max-width:1480px;padding-left:0;padding-right:0;box-sizing:border-box}",
+        "max-width:1480px;box-sizing:border-box}"
       );
+      src = patchOnce(
+        "hero-desktop.js: hide the purple progress line",
+        src,
+        "z-index:5;background:rgba(255,255,255,.1)}",
+        "z-index:5;opacity:0;pointer-events:none;background:rgba(255,255,255,.1)}"
+      );
+      heroJs = patchScript("hero-desktop.js", src);
     }
     res.set("Cache-Control", "no-cache");
     res.type("application/javascript").send(heroJs);
@@ -215,10 +232,27 @@ app.get("/home-discovery.js", (req, res, next) => {
   }
 });
 
+// Large admin uploads: the script needs the API origin, so it is served with it filled in.
+let directUploadJs = null;
+app.get("/admin-direct-upload.js", (req, res, next) => {
+  try {
+    if (directUploadJs === null) {
+      directUploadJs = fs
+        .readFileSync(path.join(__dirname, "admin-direct-upload.js"), "utf8")
+        .split("__PDI_BACKEND_ORIGIN__")
+        .join(backendUrl);
+    }
+    res.set("Cache-Control", "no-cache");
+    res.type("application/javascript").send(directUploadJs);
+  } catch (error) {
+    next();
+  }
+});
+
 // Staff surfaces stay separate from the public SPA.
 // The upgraded staff portal is the canonical admin experience so Manga Library,
 // bulk episode upload, analytics, moderation and team tools are available at /admin.
-const staffPortalScripts = ["/admin-studios.js", "/admin-enhancements.js", "/admin-pro.js?v=1", "/admin-adult.js", "/admin-genres.js", "/admin-download.js"];
+const staffPortalScripts = ["/admin-direct-upload.js", "/admin-studios.js", "/admin-enhancements.js", "/admin-pro.js?v=1", "/admin-adult.js", "/admin-genres.js", "/admin-download.js"];
 app.get(["/admin", "/admin.html"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
   servePage("admin-portal.html", staffPortalScripts)(req, res, next);
@@ -234,7 +268,7 @@ app.get(["/admin-classic", "/admin-classic.html"], (req, res, next) => {
 });
 app.get(["/editor", "/editor.html"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
-  servePage("editor.html", ["/admin-adult.js", "/admin-download.js"])(req, res, next);
+  servePage("editor.html", ["/admin-direct-upload.js", "/admin-adult.js", "/admin-download.js"])(req, res, next);
 });
 app.get(["/accept-invite", "/accept-invite.html"], (req, res) => {
   res.set("Cache-Control", "no-store");
