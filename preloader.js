@@ -53,14 +53,24 @@
     if (data && typeof data.logoUrl === 'string' && data.logoUrl.trim()) {
       addLogoCandidate(data.logoUrl);
     }
-    // Only try legacy assets if the saved logo cannot be loaded.
+    if (backendBase) {
+      addLogoCandidate(backendBase + '/assets/logo.jpg');
+      addLogoCandidate(backendBase + '/assets/logo.png');
+    }
     addLogoCandidate('/assets/logo.png');
     addLogoCandidate('/assets/logo.jpg');
+    addLogoCandidate('/logo.png');
+    addLogoCandidate('/logo.jpg');
     tryLogo(0);
   }).catch(function () {
-    // If branding API is temporarily unavailable, try legacy assets only.
+    if (backendBase) {
+      addLogoCandidate(backendBase + '/assets/logo.jpg');
+      addLogoCandidate(backendBase + '/assets/logo.png');
+    }
     addLogoCandidate('/assets/logo.png');
     addLogoCandidate('/assets/logo.jpg');
+    addLogoCandidate('/logo.png');
+    addLogoCandidate('/logo.jpg');
     tryLogo(0);
   });
 
