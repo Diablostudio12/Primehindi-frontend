@@ -113,7 +113,8 @@ body:has(#loginView){background:radial-gradient(ellipse at 50% 0%,#1b205b 0%,#07
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const API='/api';let T=localStorage.getItem('pdiAdminToken')||'',A=[],E=[],U=[],S=[],G=new Set();
+const BACKEND_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? '' : (localStorage.getItem('backend_url') || 'https://primehindi-backend.netlify.app');
+const API = BACKEND_BASE + '/api';let T=localStorage.getItem('pdiAdminToken')||'',A=[],E=[],U=[],S=[],G=new Set();
 const genres=['Action','Shonen','Dark Fantasy','Adventure','Supernatural','Isekai','Sci-Fi','Romance','Drama','Psychological Thriller'];
 const $=x=>document.getElementById(x),esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function api(p,o={}){o.headers={...(o.headers||{}),...(T?{Authorization:'Bearer '+T}:{})};if(o.body&&typeof o.body!=='string'){o.headers['Content-Type']='application/json';o.body=JSON.stringify(o.body)}const r=await fetch(API+p,o);let d=null;try{d=await r.json()}catch{}if(!r.ok)throw Error(d?.error||'Request failed');return d}

@@ -126,7 +126,8 @@ window.addEventListener("unhandledrejection", function(event) {
 <script>
 (function(){
 "use strict";
-const API="/api", TOKEN_KEY="ps_admin_token"; let currentRole=sessionStorage.getItem("ps_admin_role")||"";
+const BACKEND_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? '' : (localStorage.getItem('backend_url') || 'https://primehindi-backend.netlify.app');
+const API = BACKEND_BASE + "/api", TOKEN_KEY="ps_admin_token"; let currentRole=sessionStorage.getItem("ps_admin_role")||"";
 let token=sessionStorage.getItem(TOKEN_KEY)||"", anime=[], episodes=[], users=[], notifications=[], comments=[], analytics={progressCount:0,activeViewers:0}, schedule=[], currentTab="overview", editingAnime=null, editingEpisode=null, toastTimer=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
