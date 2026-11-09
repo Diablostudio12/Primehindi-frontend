@@ -42,7 +42,10 @@
     logoEl.onerror = function () { tryLogo(index + 1); };
     logoEl.src = logoCandidates[index];
   }
-  fetch('/api/branding', { cache: 'no-store' }).then(function (r) {
+  var backendBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? ''
+    : (localStorage.getItem('backend_url') || 'https://primehindi-backend.netlify.app');
+  fetch((backendBase ? backendBase : '') + '/api/branding', { cache: 'no-store' }).then(function (r) {
     if (!r.ok) throw new Error('Branding request failed');
     return r.json();
   }).then(function (data) {
