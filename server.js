@@ -249,6 +249,10 @@ app.get(["/accept-invite", "/accept-invite.html"], (req, res) => {
   res.sendFile(path.join(__dirname, "accept-invite.html"));
 });
 
+app.get(["/favicon.ico", "/logo.jpg", "/logo.png", "/assets/logo.jpg", "/assets/logo.png"], (req, res) => {
+  res.sendFile(path.join(__dirname, "app-icon.svg"));
+});
+
 // Do not expose server source / package files / source maps through static hosting.
 // 404.html is only ever served as the response of the 404 handler below.
 app.use((req, res, next) => {
