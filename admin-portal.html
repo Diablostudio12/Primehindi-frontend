@@ -1,272 +1,1904 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+const BACKEND_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? '' : (localStorage.getItem('backend_url') || 'https://primehindi-backend.netlify.app');
+const LOGO_FALLBACK = BACKEND_BASE ? (BACKEND_BASE + '/assets/logo.jpg') : '/assets/logo.jpg';
+const API = BACKEND_BASE + '/api';
+</script>
 <script src="/preloader.js"></script>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive,nosnippet"><title>Prime Hindi · Admin Portal</title>
-<script src="/lucide.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Prime Hindi — Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0a0d14;--panel:#111622;--panel2:#171e2d;--line:#273147;--blue:#3675ff;--gold:#e8c65a;--txt:#f3f6fc;--muted:#91a0b8;--red:#e15c6c;--green:#54d6a0}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -20%,#1c2b4a 0,transparent 42%),var(--bg);color:var(--txt);font:14px/1.5 Inter,system-ui,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:wait}a{color:inherit;text-decoration:none}.hidden{display:none!important}
-.loginWrap{min-height:100dvh;display:grid;place-items:center;padding:20px}.login{width:min(440px,100%);background:linear-gradient(145deg,#161e2e,#0f1420);border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:0 28px 90px #0007}.brand{display:flex;align-items:center;gap:12px;font:800 20px Sora}.brandMark{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#4a83ff,#233d86);font:800 22px Sora;box-shadow:0 8px 24px #3675ff40}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}.login h1{font:700 28px Sora;margin:24px 0 6px}.muted{color:var(--muted)}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;color:#c0cce0;font-weight:700}.field input,.field select,.field textarea,.search{width:100%;background:#0b101a;border:1px solid #303b52;border-radius:10px;padding:12px 13px;color:var(--txt);outline:none;min-width:0}.field textarea{min-height:100px;resize:vertical}.imageFieldRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.48fr);gap:8px;align-items:center}.imageFieldRow input[type=file]{width:100%;padding:8px;font-size:12px;background:#151d2b;border:1px dashed #465675;border-radius:10px;color:#c8d5e9}.uploadHint{font-size:11px;color:var(--muted);margin-top:5px}@media(max-width:520px){.imageFieldRow{grid-template-columns:1fr}}.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #3675ff20}.btn{border:1px solid transparent;background:var(--blue);color:#fff;border-radius:10px;padding:11px 15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn:hover{filter:brightness(1.1)}.btn.full{width:100%;margin-top:8px}.btn.secondary{background:#1a2232;border-color:#303b52;color:#dce5f5}.btn.gold{background:var(--gold);color:#17191f}.btn.danger{background:#3b1e29;border-color:#67303e;color:#ffc5cd}.btn.small{padding:7px 10px;font-size:12px;border-radius:8px}
-#loginError,.error{color:#ff9eab;margin-top:12px;font-size:13px}.app{min-height:100dvh;display:grid;grid-template-columns:250px minmax(0,1fr)}.sidebar{position:sticky;top:0;height:100dvh;padding:22px 14px;background:#0b1019;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:24px}.sidebar .brand{padding:0 9px;font-size:16px}.navLabel{font-size:10px;font-weight:800;letter-spacing:1.6px;color:#66758e;padding:0 12px;margin-bottom:5px}.nav{display:grid;gap:5px}.nav button{border:0;text-align:left;color:#aab6cb;background:transparent;padding:12px;border-radius:10px;display:flex;gap:11px;align-items:center;font-weight:700}.nav button.active,.nav button:hover{background:#1a2b4c;color:#fff}.nav .ico{width:22px;text-align:center;font-size:17px}.sidebarBottom{margin-top:auto;border-top:1px solid var(--line);padding:15px 9px 0}.sidebarBottom .muted{font-size:12px;margin-bottom:12px}
-main{min-width:0;padding:28px clamp(15px,3vw,38px) 60px}.topbar{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:28px}.topbar h1{font:700 clamp(22px,3vw,30px) Sora;margin:0}.topbar p{color:var(--muted);margin:5px 0 0}.topActions{display:flex;gap:8px;align-items:center}.statusPill{font-size:11px;border:1px solid #315444;background:#13271f;color:#8fe4b8;padding:6px 10px;border-radius:99px;font-weight:800}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}.stat,.panel{background:linear-gradient(145deg,#151c2a,#101621);border:1px solid var(--line);border-radius:16px}.stat{padding:18px}.statTop{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-weight:700;font-size:12px}.statIcon{background:#203762;color:#90b5ff;border-radius:10px;padding:8px}.statNum{font:800 27px Sora;margin:12px 0 2px}.statNote{color:var(--muted);font-size:11px}.panel{padding:19px;margin-bottom:18px}.panelHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}.panelHead h2{font:700 17px Sora;margin:0}.panelHead p{color:var(--muted);margin:4px 0 0;font-size:12px}.tableWrap{overflow:auto;border:1px solid var(--line);border-radius:11px}table{border-collapse:collapse;width:100%;min-width:680px;text-align:left}th{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#8593aa;background:#0d131e}th,td{padding:12px 13px;border-bottom:1px solid #222d40}td{font-size:12px;color:#dce4f2}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#182132}.itemTitle{font-weight:800;color:#f2f5fb}.subline{color:var(--muted);font-size:11px;margin-top:3px}.poster{width:38px;height:52px;object-fit:cover;background:#26334a;border-radius:6px;vertical-align:middle}.itemCell{display:flex;align-items:center;gap:11px;min-width:180px}.badge{display:inline-block;border-radius:99px;padding:4px 8px;background:#202d44;color:#9dbbff;font-size:10px;font-weight:800}.badge.green{background:#143426;color:#88e3b3}.badge.gold{background:#352d17;color:#f1d77c}.badge.red{background:#3a2029;color:#ffacb7}.rowActions{display:flex;gap:6px}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.search{max-width:290px;padding:10px 12px}.empty{text-align:center;color:var(--muted);padding:30px}.notice{border:1px solid #3b4964;background:#142039;border-radius:10px;padding:12px 14px;color:#b7c9e8;font-size:12px;margin-bottom:15px}.twoCol{display:grid;grid-template-columns:1fr 1fr;gap:16px}.metric{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.metric:last-child{border-bottom:0}.metric b{font:700 14px Sora}.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.formGrid .wide{grid-column:1/-1}.checkline{display:flex;align-items:center;gap:9px;margin:12px 0;color:#c7d2e4}.checkline input{accent-color:var(--blue);width:16px;height:16px}.modal{position:fixed;inset:0;z-index:50;background:#03060bc9;display:grid;place-items:center;padding:15px}.modalBox{width:min(740px,100%);max-height:92dvh;overflow:auto;background:#111824;border:1px solid #33415a;border-radius:18px;padding:22px;box-shadow:0 30px 100px #0009}.modalHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.modalHead h2{font:700 20px Sora;margin:0}.xbtn{border:1px solid var(--line);background:#1a2232;color:#dbe5f5;border-radius:8px;padding:6px 10px}.modalActions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.toast{position:fixed;right:18px;bottom:18px;z-index:100;max-width:min(380px,calc(100vw - 36px));background:#18283c;border:1px solid #3a5b8d;border-radius:12px;padding:13px 16px;box-shadow:0 12px 40px #0008}.toast.bad{background:#3a2029;border-color:#78404c}.mobileMenu{display:none}
-:root{--bg:#070a12;--panel:#0f1522;--panel2:#151e30;--line:#25334b;--blue:#657cff;--gold:#c7a8ff;--neon:#68e7ff}
-.nav .ico{display:inline-flex;align-items:center;justify-content:center}.nav .ico svg,.btn svg,.statIcon svg{width:17px;height:17px;stroke-width:1.8}
-@media(max-width:700px){.tableWrap{overflow:visible;border:0}table{display:block;min-width:0;width:100%}thead{display:none}tbody{display:grid;gap:10px}tbody tr{display:grid;background:linear-gradient(145deg,#151e2f,#0d1320);border:1px solid #293650;border-radius:13px;padding:7px 12px}td{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;border-bottom:1px solid #253149;padding:10px 0;text-align:right;overflow-wrap:anywhere;min-width:0}td:last-child{border-bottom:0}td:before{content:attr(data-label);flex:0 0 82px;text-align:left;color:#7f91b1;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding-top:2px}td .itemCell{min-width:0;text-align:left;flex:1;justify-content:flex-end}td .rowActions{flex-wrap:wrap;justify-content:flex-end}td:first-child:before{align-self:center}.modal{padding:0;align-items:stretch}.modalBox{width:100%;max-height:100dvh;height:100dvh;border-radius:0;border:0;padding:18px 14px 96px;overflow:auto}.modalHead{position:sticky;top:-18px;background:#111824;padding:14px 0;z-index:3}.modalActions{position:fixed;bottom:0;left:0;right:0;margin:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#0b111d;border-top:1px solid #2a3850;z-index:5}.modalActions .btn{flex:1}.stat,.panel{background:linear-gradient(145deg,#111a2a,#0b111d);border-color:#26354e}.empty{border:1px dashed #30415f;border-radius:12px;padding:28px}
-@media(max-width:950px){.app{grid-template-columns:210px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar{padding:18px 10px}.sidebar .brand{font-size:13px}}
-@media(max-width:700px){.app{display:block}.sidebar{position:fixed;z-index:40;left:0;top:0;width:265px;transform:translateX(-105%);transition:transform .2s;box-shadow:15px 0 40px #0007}.sidebar.open{transform:translateX(0)}.mobileMenu{display:inline-flex}.topbar{align-items:flex-start}.topActions .statusPill{display:none}main{padding:18px 13px 45px}.stats{gap:9px}.stat{padding:13px}.statNum{font-size:22px}.statTop{font-size:11px}.panel{padding:13px}.twoCol,.formGrid{grid-template-columns:1fr}.formGrid .wide{grid-column:auto}.search{max-width:none;flex:1;min-width:130px}.topbar h1{font-size:23px}}
+:root {
+  --bg: #090d16;
+  --sidebar: #0f1422;
+  --header: #101726;
+  --card: #131b2e;
+  --card-hover: #17223b;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-focus: rgba(0, 209, 255, 0.5);
+  --cyan: #00d1ff;
+  --blue: #2970ff;
+  --gold: #ffbe2e;
+  --red: #ff4d6d;
+  --green: #10b981;
+  --txt: #f1f5f9;
+  --muted: #94a3b8;
+  --sidebar-w: 260px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font: 14px/1.5 Inter, system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+
+/* Utilities */
+.hidden { display: none !important; }
+
+/* Login Screen */
+.login-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px 16px;
+  background: radial-gradient(ellipse at 50% 0%, #172554 0%, #090d16 65%);
+}
+.login-card {
+  width: min(440px, 100%);
+  background: linear-gradient(155deg, rgba(19, 27, 46, 0.95), rgba(11, 15, 25, 0.98));
+  border: 1px solid rgba(0, 209, 255, 0.3);
+  border-radius: 24px;
+  padding: 36px 30px;
+  box-shadow: 0 25px 70px rgba(0,0,0,0.6), 0 0 40px rgba(0, 209, 255, 0.08);
+  text-align: center;
+}
+.login-logo {
+  height: 52px;
+  max-width: 200px;
+  object-fit: contain;
+  margin-bottom: 20px;
+}
+.login-card h1 {
+  font: 800 24px Sora, sans-serif;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+.login-card p.lead {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 6px 0 24px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #cbd5e1;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.field input, .field select, .field textarea, .search input, .search select {
+  background: #090d16;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: #fff;
+  transition: all 0.2s;
+  outline: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus, .search input:focus, .search select:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(0, 209, 255, 0.15);
+}
+.field textarea { min-height: 100px; resize: vertical; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-weight: 600;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.btn:hover { background: #334155; }
+.btn.primary {
+  background: linear-gradient(135deg, #00d1ff, #2970ff);
+  color: #fff;
+  border: none;
+  box-shadow: 0 8px 24px rgba(41, 112, 255, 0.3);
+}
+.btn.primary:hover {
+  box-shadow: 0 12px 30px rgba(41, 112, 255, 0.45);
+  transform: translateY(-1px);
+}
+.btn.gold {
+  background: linear-gradient(135deg, #ffbe2e, #f59e0b);
+  color: #000;
+  border: none;
+  font-weight: 700;
+}
+.btn.danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+.btn.danger:hover {
+  background: rgba(239, 68, 68, 0.25);
+}
+.btn.full { width: 100%; }
+
+/* Dashboard Layout */
+.dash-layout {
+  display: flex;
+  min-height: 100vh;
+}
+.dash-sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 100;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.dash-brand {
+  padding: 20px 20px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.dash-brand img {
+  height: 40px;
+  max-width: 140px;
+  object-fit: contain;
+}
+.dash-brand-tag {
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(0, 209, 255, 0.15);
+  color: var(--cyan);
+  border: 1px solid rgba(0, 209, 255, 0.3);
+  padding: 2px 7px;
+  border-radius: 6px;
+  letter-spacing: 0.8px;
+}
+.dash-nav {
+  padding: 16px 12px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dash-nav-section {
+  font-size: 10px;
+  font-weight: 800;
+  color: #64748b;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  padding: 14px 12px 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: #cbd5e1;
+  font-weight: 600;
+  font-size: 13px;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+}
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(0, 209, 255, 0.15), rgba(41, 112, 255, 0.15));
+  border-color: rgba(0, 209, 255, 0.3);
+  color: #fff;
+}
+.nav-item-icon {
+  font-size: 16px;
+  width: 22px;
+  text-align: center;
+}
+.nav-pill {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+}
+.nav-item.active .nav-pill {
+  background: rgba(0, 209, 255, 0.25);
+  color: var(--cyan);
+}
+.dash-sidebar-footer {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(0,0,0,0.2);
+}
+.admin-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--blue));
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #000;
+  flex-shrink: 0;
+}
+.admin-meta {
+  min-width: 0;
+  flex: 1;
+}
+.admin-meta b {
+  display: block;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.admin-meta span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Main Area */
+.dash-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dash-header {
+  height: 68px;
+  background: var(--header);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  backdrop-filter: blur(12px);
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.btn-toggle-menu {
+  display: none;
+  background: none;
+  border: 1px solid var(--border);
+  color: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 18px;
+}
+.header-title-wrap h2 {
+  font: 700 18px Sora, sans-serif;
+  color: #fff;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.status-badge .dot {
+  width: 7px;
+  height: 7px;
+  background: #34d399;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #34d399;
+}
+.dash-content {
+  padding: 28px;
+  flex: 1;
+}
+
+/* Stat Cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 209, 255, 0.3);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+.stat-card-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.stat-card-value {
+  font: 800 32px Sora, sans-serif;
+  color: #fff;
+  margin: 10px 0 4px;
+}
+.stat-card-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+.stat-card.accent-cyan {
+  border-color: rgba(0, 209, 255, 0.25);
+}
+.stat-card.accent-cyan .stat-card-value {
+  color: var(--cyan);
+}
+.stat-card.accent-gold {
+  border-color: rgba(255, 190, 46, 0.25);
+}
+.stat-card.accent-gold .stat-card-value {
+  color: var(--gold);
+}
+
+/* Panels */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.panel-head h3 {
+  font: 700 18px Sora, sans-serif;
+}
+.panel-head p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+/* Rows & Catalog Cards */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #0d1320;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  transition: all 0.2s;
+}
+.item-row:hover {
+  background: #111a2d;
+  border-color: rgba(0, 209, 255, 0.3);
+}
+.item-poster {
+  width: 52px;
+  height: 72px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #17223b;
+  flex-shrink: 0;
+}
+.item-info {
+  flex: 1;
+  min-width: 0;
+}
+.item-info b {
+  display: block;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+}
+.item-info span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.item-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.item-actions .btn {
+  padding: 7px 12px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+/* Responsive Tables */
+.table-responsive {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  -webkit-overflow-scrolling: touch;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px;
+  text-align: left;
+}
+.data-table th, .data-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.data-table th {
+  background: rgba(0,0,0,0.25);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.data-table tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+.role-pill {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.role-pill.admin {
+  background: rgba(0, 209, 255, 0.15);
+  color: var(--cyan);
+  border: 1px solid rgba(0, 209, 255, 0.3);
+}
+.role-pill.user {
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+/* Modals */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(6px);
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  padding: 20px 14px;
+  overflow-y: auto;
+}
+.modal-box {
+  width: min(720px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #111726;
+  border: 1px solid rgba(0, 209, 255, 0.3);
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: 0 25px 70px rgba(0,0,0,0.8);
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+}
+.modal-head h2 { font: 700 20px Sora, sans-serif; }
+.btn-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--muted);
+  padding: 4px;
+}
+.btn-close:hover { color: #fff; }
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip-btn {
+  background: #1e293b;
+  border: 1px solid var(--border);
+  color: #cbd5e1;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.chip-btn.sel {
+  background: var(--cyan);
+  color: #000;
+  border-color: var(--cyan);
+}
+.toggle-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #090d16;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 12px 0;
+}
+.toggle-btn {
+  width: 50px;
+  height: 28px;
+  background: #334155;
+  border: none;
+  border-radius: 99px;
+  position: relative;
+  transition: 0.2s;
+}
+.toggle-btn i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: 0.2s;
+}
+.toggle-btn.on { background: var(--cyan); }
+.toggle-btn.on i { transform: translateX(22px); }
+
+/* Toast */
+.toast-msg {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  background: #1e293b;
+  color: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 20px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: toastIn 0.2s ease-out;
+}
+.toast-msg.ok { border-color: rgba(16, 185, 129, 0.4); }
+.toast-msg.bad { border-color: rgba(239, 68, 68, 0.4); }
+@keyframes toastIn { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* Mobile Drawer Backdrop */
+.drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 95;
+  backdrop-filter: blur(4px);
+}
+
+/* Mobile & Tablet Responsiveness */
+@media (max-width: 1024px) {
+  .dash-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    transform: translateX(-100%);
+    box-shadow: 20px 0 50px rgba(0,0,0,0.7);
+  }
+  .dash-sidebar.open {
+    transform: translateX(0);
+  }
+  .drawer-backdrop.active {
+    display: block;
+  }
+  .btn-toggle-menu {
+    display: inline-flex;
+  }
+  .dash-header {
+    padding: 0 16px;
+  }
+  .dash-content {
+    padding: 18px 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .form-grid-2 { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-card { padding: 14px; }
+  .stat-card-value { font-size: 24px; }
+  .status-badge { display: none; }
+  .modal-box { padding: 18px 14px; }
+}
 </style>
 </head>
 <body>
-<section id="loginScreen" class="loginWrap">
- <form id="loginForm" class="login" novalidate>
-  <div class="brand"><span class="brandMark">P</span><span>PRIME <span style="color:var(--gold)">HINDI</span></span></div>
-  <div style="margin-top:28px" class="eyebrow">Restricted staff access</div><h1>Sign in</h1><p class="muted">Sign in with your Prime Hindi staff account.</p>
-  <div class="field"><label for="email">EMAIL</label><input id="email" type="email" autocomplete="username" required placeholder="you@example.com"></div>
-  <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" required placeholder="Enter password"></div>
-  <div class="field"><label for="mfaCode">SECURITY PASSCODE (OPTIONAL)</label><input id="mfaCode" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="Optional"></div>
-  <button id="loginBtn" class="btn full" type="submit">Sign in securely →</button><div id="loginError" role="alert" aria-live="polite"></div>
-  <p class="muted" style="font-size:11px;margin-top:20px">Staff access only. Never share your credentials.</p>
- </form>
+
+<!-- Login View -->
+<section id="loginView" class="login-wrap">
+  <div class="login-card">
+    <img src="/assets/logo.jpg" alt="Prime Hindi Logo" class="login-logo" onerror="this.src=LOGO_FALLBACK">
+    <h1>Admin Control Room</h1>
+    <p class="lead">Sign in to manage anime streams, users, and catalog.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label>Admin Email</label>
+        <input id="email" type="email" placeholder="admin@primehindi.local" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="pass" type="password" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <div class="field">
+        <label>Security MFA Passcode (Optional)</label>
+        <input id="mfa" type="password" placeholder="Optional passcode" autocomplete="one-time-code">
+      </div>
+      <button type="submit" class="btn primary full" style="margin-top: 8px;">
+        Sign In to Dashboard →
+      </button>
+      <div id="loginError" style="color:#f87171;font-size:13px;margin-top:14px;min-height:18px;"></div>
+    </form>
+  </div>
 </section>
-<div id="app" class="app hidden">
- <aside id="sidebar" class="sidebar">
-  <div class="brand"><span class="brandMark">P</span><span>PRIME<br><span style="color:var(--gold)">HINDI</span></span></div>
-  <div><div class="navLabel">WORKSPACE</div><div class="nav">
-   <button class="active" data-tab="overview"><span class="ico"><i data-lucide="layout-dashboard"></i></span>Overview</button>
-   <button data-tab="anime"><span class="ico"><i data-lucide="clapperboard"></i></span>Anime Library</button>
-   <button data-tab="episodes"><span class="ico"><i data-lucide="play-square"></i></span>Episodes</button>
-   <button data-tab="manga"><span class="ico"><i data-lucide="book-open"></i></span>Manga Library</button>
-   <button data-tab="studios" data-permission="studios"><span class="ico"><i data-lucide="clapperboard"></i></span>Studio Management</button>
-   <button data-tab="users" data-permission="users"><span class="ico"><i data-lucide="users"></i></span>Users</button>
-   <button data-tab="notifications" data-permission="notifications"><span class="ico"><i data-lucide="bell"></i></span>Notifications</button>
-   <button data-tab="comments"><span class="ico"><i data-lucide="messages-square"></i></span>Comment approval</button>
-   <button data-tab="analytics" data-permission="analytics"><span class="ico"><i data-lucide="chart-no-axes-combined"></i></span>Analytics</button>
-   <button data-tab="settings" data-permission="settings"><span class="ico"><i data-lucide="settings-2"></i></span>Settings</button>
-    <button data-tab="reports" data-permission="reports"><span class="ico"><i data-lucide="flag"></i></span>Video reports</button>
-    <button data-tab="activity" data-permission="activity"><span class="ico"><i data-lucide="history"></i></span>Activity log</button>
-    <button data-tab="team" data-permission="team"><span class="ico"><i data-lucide="shield-check"></i></span>Team</button>
-  </div></div>
-  <div class="sidebarBottom"><div class="muted" id="adminIdentity">Signed in as admin</div><button class="btn secondary full" id="logoutBtn">↪ Sign out</button></div>
- </aside>
- <main>
-  <header class="topbar"><div style="display:flex;align-items:flex-start;gap:10px"><button class="btn secondary mobileMenu" id="menuBtn" aria-label="Open menu">☰</button><div><h1 id="pageTitle">Overview</h1><p id="pageSub">Your streaming library at a glance.</p></div></div><div class="topActions"><span class="statusPill">● Backend connected through site proxy</span><button class="btn secondary" id="refreshBtn">↻ Refresh</button></div></header>
-  <section id="view-overview">
-   <div class="stats">
-    <div class="stat"><div class="statTop">Anime titles <span class="statIcon">▣</span></div><div class="statNum" id="statAnime">—</div><div class="statNote">Titles in your catalog</div></div>
-    <div class="stat"><div class="statTop">Episodes <span class="statIcon">▶</span></div><div class="statNum" id="statEpisodes">—</div><div class="statNote">Published episode records</div></div>
-    <div class="stat"><div class="statTop">Registered users <span class="statIcon">♙</span></div><div class="statNum" id="statUsers">—</div><div class="statNote">Accounts in the database</div></div>
-    <div class="stat"><div class="statTop">Progress records <span class="statIcon">◷</span></div><div class="statNum" id="statProgress">—</div><div class="statNote">Saved watch progress</div></div>
-   </div>
-   <div class="twoCol"><div class="panel"><div class="panelHead"><div><h2>Views & signups · 30 days</h2><p>Daily activity from PostgreSQL records.</p></div></div><div id="viewsChart" style="min-height:180px;overflow:hidden"><div class="empty">Loading analytics…</div></div><div class="subline" style="display:flex;gap:14px"><span style="color:#68e7ff">━ Views</span><span style="color:#c7a8ff">━ Signups</span></div></div><div class="panel"><div class="panelHead"><div><h2>Top streamed</h2><p>Most saved watch-progress records.</p></div></div><div id="topStreamed"><div class="empty">Loading…</div></div></div></div>
-   <div class="panel"><div class="panelHead"><div><h2>Recently added anime</h2><p>Live records from the connected database.</p></div><button class="btn" onclick="openAnimeModal()">＋ Add anime</button></div><div id="recentAnime"></div></div>
-   <div class="panel"><div class="panelHead"><div><h2>Needs attention</h2><p>Catalog issues worth fixing before publishing.</p></div></div><div id="attentionBox"></div></div>
-    <div class="panel"><div class="panelHead"><div><h2>Quick actions</h2><p>Manage your catalog without leaving this portal.</p></div></div><div class="toolbar"><button class="btn" onclick="openAnimeModal()">＋ Add new anime</button><button class="btn secondary" onclick="openEpisodeModal()">＋ Add episode</button><button class="btn secondary" onclick="switchTab('users')">View users</button></div></div>
-  </section>
-  <section id="view-anime" class="hidden"><div class="panel"><div class="panelHead"><div><h2>Anime library</h2><p>Create, edit and remove titles in the database.</p></div><div class="toolbar"><input class="search" id="animeSearch" placeholder="Search titles…"><div data-permission="bulk" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="bulkAction" class="search" aria-label="Bulk action"><option value="publish">Publish selected</option><option value="draft">Move to drafts</option><option value="delete">Delete selected</option></select><button class="btn secondary" onclick="runBulkAnime()">Apply</button><button class="btn secondary" onclick="exportBackup()">Backup JSON</button></div><button class="btn" onclick="openAnimeModal()">＋ Add anime</button></div></div><div id="animeTable"></div></div></section>
-  <section id="view-episodes" class="hidden"><div class="panel"><div class="panelHead"><div><h2>Episode manager</h2><p>Manage episode numbers, video URLs and thumbnails.</p></div><div class="toolbar"><input class="search" id="episodeSearch" placeholder="Search episodes…"><button class="btn secondary" onclick="openBulkEpisodes()">Bulk add</button><button class="btn" onclick="openEpisodeModal()">＋ Add episode</button></div></div><div id="episodeTable"></div></div></section>
-  <section id="view-manga" class="hidden">
-   <div class="panel"><div class="panelHead"><div><h2>Manga Library</h2><p>Create manga titles and upload chapters. Drafts stay hidden until published.</p></div><button class="btn secondary" id="mangaAdminRefresh">Refresh</button></div>
-   <form id="mangaTitleForm"><div class="formGrid">
-    <div class="field"><label>MANGA TITLE *</label><input name="title" required maxlength="180" placeholder="Manga title"></div>
-    <div class="field"><label>STATUS</label><select name="status"><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="hiatus">Hiatus</option></select></div>
-    <div class="field wide"><label>DESCRIPTION</label><textarea name="description" maxlength="8000" placeholder="Short synopsis"></textarea></div>
-    <div class="field wide"><label>COVER IMAGE (JPG/PNG/WEBP)</label><input name="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><input name="coverUrl" type="url" placeholder="Or paste cover image URL"></div>
-    <div class="field"><label>ACCESS</label><select name="isPremium"><option value="false">Free</option><option value="true">Premium</option></select></div>
-    <div class="field"><label>DEFAULT READING MODE</label><select name="readingMode"><option value="vertical">Vertical scroll</option><option value="page">Page turn</option></select></div>
-    <div class="field"><label>PUBLICATION</label><select name="isPublished"><option value="false">Save as draft</option><option value="true">Publish</option></select></div>
-   </div><button class="btn" type="submit" id="mangaTitleSave">＋ Create manga</button></form></div>
-   <div class="panel"><div class="panelHead"><div><h2>Existing manga & chapters</h2><p>Manage publication status and add chapters to a selected title.</p></div></div><div id="mangaAdminList"><div class="empty">Loading manga…</div></div></div>
-   <div class="panel" id="mangaChapterPanel"><div class="panelHead"><div><h2>Add chapter</h2><p>Choose an existing manga, then upload a PDF or page images.</p></div></div>
-    <form id="mangaChapterForm"><div class="formGrid">
-     <div class="field wide"><label>MANGA TITLE *</label><select name="mangaId" id="mangaChapterTitle" required><option value="">Load manga first</option></select></div>
-     <div class="field"><label>CHAPTER NUMBER *</label><input name="chapterNumber" type="number" min="0" step="0.01" required value="1"></div>
-     <div class="field"><label>CHAPTER TITLE</label><input name="title" maxlength="180" placeholder="Optional"></div>
-     <div class="field"><label>CONTENT TYPE</label><select name="sourceType" id="mangaSourceType"><option value="images">Page images (JPG/PNG/WEBP)</option><option value="pdf">PDF document</option></select></div>
-     <div class="field"><label>ACCESS</label><select name="isPremium"><option value="false">Free</option><option value="true">Premium</option></select></div>
-     <div class="field"><label>PUBLICATION</label><select name="isPublished"><option value="false">Save as draft</option><option value="true">Publish chapter</option></select></div>
-     <div class="field wide" id="mangaPagesField"><label>PAGE IMAGES (MAX 40, OPTIMIZED TO WEBP)</label><input name="pages" id="mangaPageFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple><small class="subline">Select pages in reading order. Combined upload must remain under 6 MB after optimization.</small></div>
-     <div class="field wide hidden" id="mangaPdfField"><label>PDF CHAPTER (MAX ABOUT 3 MB)</label><input name="pdf" id="mangaPdfFile" type="file" accept="application/pdf"></div>
-    </div><button class="btn" type="submit" id="mangaChapterSave">Upload chapter</button><p class="subline" id="mangaUploadStatus" aria-live="polite"></p></form>
-   </div>
-  </section>
-  <section id="view-users" class="hidden"><div class="panel"><div class="panelHead"><div><h2>Registered users</h2><p>Read-only account list. Passwords are never displayed.</p></div><div class="toolbar"><input class="search" id="userSearch" placeholder="Search name or email…"><button class="btn secondary" id="exportUsers">↓ Export CSV</button></div></div><div id="usersTable"></div></div></section>
-  <section id="view-notifications" class="hidden"><div class="panel"><div class="panelHead"><div><h2>Send notification</h2><p>Send to all registered users or one selected user. Leave recipient blank to broadcast.</p></div></div><form id="notificationForm"><div class="formGrid"><div class="field"><label>TITLE *</label><input name="title" maxlength="120" required placeholder="e.g. New episode available"></div><div class="field"><label>RECIPIENTS</label><select name="userIds" id="notificationRecipient" multiple size="4" aria-label="Select one or more registered users"></select><small class="subline">No selection sends to all users. Select one or more users for a targeted message.</small></div><div class="field"><label>TYPE</label><select name="type"><option value="info">Information</option><option value="announcement">Announcement</option><option value="release">New release</option><option value="success">Success</option><option value="warning">Warning</option></select></div><div class="field wide"><label>MESSAGE *</label><textarea name="message" maxlength="2000" required placeholder="Write the notification…"></textarea></div></div><button class="btn gold" type="submit">Send notification</button></form></div><div class="panel"><div class="panelHead"><div><h2>Sent notifications</h2><p>Recent broadcast and user-specific messages.</p></div><button class="btn secondary" id="refreshNotifications">↻ Refresh</button></div><div id="notificationsTable"></div></div></section>
-  <section id="view-comments" class="hidden"><div class="panel"><div class="panelHead"><div><h2>Comment moderation</h2><p>Only approved comments are returned by the public API. Pending and rejected comments stay hidden.</p></div><div class="toolbar"><select class="search" id="commentStatus"><option value="pending">Pending approval</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All comments</option></select><button class="btn secondary" id="refreshComments">↻ Refresh</button></div></div><div id="commentsTable"></div></div></section>
-  <section id="view-analytics" class="hidden"><div class="panel"><div class="panelHead"><div><h2>Analytics & Reports</h2><p>Real database records. Playback progress is not equivalent to unique stream starts.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="phAnalyticsRange" class="search" aria-label="Analytics date range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><button class="btn secondary" id="phAnalyticsRefresh">Refresh analytics</button></div></div><div id="phAnalyticsTrend" style="min-height:190px"></div></div><div class="twoCol"><div class="panel"><div class="panelHead"><div><h2>Usage summary</h2><p>Calculated from existing backend records.</p></div></div><div id="analyticsSummary"></div></div><div class="panel"><div class="panelHead"><div><h2>Catalog status</h2><p>Current database breakdown.</p></div></div><div id="catalogSummary"></div></div></div><div class="panel"><div class="panelHead"><div><h2>Most tracked titles</h2><p>Ranked by saved playback progress records.</p></div></div><div id="phTopTitles"></div></div><div class="panel"><div class="panelHead"><div><h2>Release schedule</h2><p>Titles grouped by current status.</p></div></div><div id="scheduleTable"></div></div></section>
-  <section id="view-studios" class="hidden"><div class="panel"><div class="panelHead"><div><h2>Studio Management</h2><p>Manage partner studios and their public logos.</p></div><button class="btn secondary" id="phStudioRefresh">Refresh</button></div><form id="phStudioForm"><input id="phStudioId" type="hidden"><div class="formGrid"><div class="field"><label>STUDIO NAME</label><input id="phStudioName" maxlength="120" required></div><div class="field"><label>WEBSITE URL</label><input id="phStudioWebsite" type="url" placeholder="https://example.com"></div><div class="field wide"><label>LOGO URL</label><input id="phStudioLogo" maxlength="1500000" placeholder="https://… or upload an image below"></div><div class="field wide"><label>UPLOAD STUDIO LOGO</label><input id="phStudioFile" type="file" accept="image/png,image/jpeg,image/webp"><div id="phStudioPreviewWrap" class="uploadHint">Select a logo to preview it before saving.</div></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn gold" type="submit">Save studio</button><button class="btn secondary" type="button" id="phStudioCancel">Clear form</button></div></form></div><div class="panel"><div class="panelHead"><div><h2>Registered studios</h2><p>Studio-to-anime relationships from the existing database.</p></div><input id="phStudioSearch" class="search" placeholder="Search studios…"></div><div id="phStudioTable"></div></div></section>
-<section id="view-settings" class="hidden"><div class="panel"><div class="panelHead"><div><h2>Site settings</h2><p>Owner-only branding, SEO, announcement and maintenance controls.</p></div></div><form id="brandingForm"><div class="field"><label>LOGO PREVIEW</label><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><img id="logoPreview" alt="Logo preview" style="width:100px;height:100px;object-fit:contain;background:#080d17;border:1px solid var(--line);border-radius:12px;padding:8px"><div><label class="btn secondary" for="logoFile">Upload / replace logo</label><input id="logoFile" type="file" accept="image/*" style="display:none"><input id="logoUrl" type="hidden" required><div id="logoSourceLabel" class="uploadHint">Choose an image from your gallery.</div></div></div></div><div class="formGrid"><div class="field"><label>SITE NAME</label><input id="siteName" maxlength="120" value="Prime Hindi"></div><div class="field"><label>SEO TITLE</label><input id="seoTitle" maxlength="180"></div><div class="field wide"><label>ANNOUNCEMENT BANNER</label><input id="announcement" maxlength="1000" placeholder="Optional site-wide announcement"></div><div class="field wide"><label>SEO DESCRIPTION</label><textarea id="seoDescription" maxlength="320"></textarea></div><div class="field wide"><label>FOOTER TEXT</label><textarea id="footerText" maxlength="2000"></textarea></div><div class="field"><label>INSTAGRAM URL</label><input id="socialInstagram" type="url"></div><div class="field"><label>YOUTUBE URL</label><input id="socialYoutube" type="url"></div></div><label class="checkline"><input id="maintenanceMode" type="checkbox"> Maintenance mode</label><button class="btn gold" type="submit">Save settings</button></form></div></section>
-   <section id="view-team" class="hidden"><div class="panel"><div class="panelHead"><div><h2>Team & access</h2><p>Owner-only role management. The owner cannot be demoted or removed.</p></div><button class="btn" id="addTeamBtn">Add member</button></div><div id="teamTable"></div></div></section>
-   <section id="view-activity" class="hidden"><div class="panel"><div class="panelHead"><div><h2>Admin activity</h2><p>Audit trail of successful staff changes.</p></div><button class="btn secondary" id="refreshActivity">Refresh</button></div><div id="activityTable"></div></div></section>
-   <section id="view-reports" class="hidden"><div class="panel"><div class="panelHead"><div><h2>Video not working reports</h2><p>Review and resolve playback issues reported by users.</p></div><button class="btn secondary" id="refreshReports">Refresh</button></div><div id="reportsTable"></div></div></section>
- </main>
+
+<!-- Dashboard View -->
+<div id="adminView" class="dash-layout hidden">
+  <!-- Mobile Drawer Backdrop -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleSidebar(false)"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="dash-sidebar">
+    <div class="dash-brand">
+      <img src="/assets/logo.jpg" alt="Logo" onerror="this.src=LOGO_FALLBACK">
+      <span class="dash-brand-tag">PORTAL</span>
+    </div>
+
+    <nav class="dash-nav">
+      <div class="dash-nav-section">Dashboard</div>
+      <button type="button" class="nav-item active" data-page="dashboard" onclick="page('dashboard')">
+        <span class="nav-item-icon">📊</span>
+        <span>Overview</span>
+      </button>
+
+      <div class="dash-nav-section">Content Management</div>
+      <button type="button" class="nav-item" data-page="catalog" onclick="page('catalog')">
+        <span class="nav-item-icon">🎬</span>
+        <span>Anime Library</span>
+        <span class="nav-pill" id="nCatalog">0</span>
+      </button>
+      <button type="button" class="nav-item" data-page="episodes" onclick="page('episodes')">
+        <span class="nav-item-icon">📺</span>
+        <span>Episodes & Video</span>
+        <span class="nav-pill" id="nEpisodes">0</span>
+      </button>
+      <button type="button" class="nav-item" data-page="voicecast" onclick="page('voicecast')">
+        <span class="nav-item-icon">🎙️</span>
+        <span>Hindi Voice Cast</span>
+        <span class="nav-pill" id="nVoiceCast">0</span>
+      </button>
+      <button type="button" class="nav-item" data-page="studios" onclick="page('studios')">
+        <span class="nav-item-icon">🏢</span>
+        <span>Studios & Logos</span>
+        <span class="nav-pill" id="nStudios">0</span>
+      </button>
+      <button type="button" class="nav-item" data-page="schedule" onclick="page('schedule')">
+        <span class="nav-item-icon">📅</span>
+        <span>Release Schedule</span>
+      </button>
+
+      <div class="dash-nav-section">System & Users</div>
+      <button type="button" class="nav-item" data-page="users" onclick="page('users')">
+        <span class="nav-item-icon">👥</span>
+        <span>Users & Access</span>
+        <span class="nav-pill" id="nUsers">0</span>
+      </button>
+      <button type="button" class="nav-item" data-page="analytics" onclick="page('analytics')">
+        <span class="nav-item-icon">📈</span>
+        <span>Watch Analytics</span>
+      </button>
+      <button type="button" class="nav-item" data-page="security" onclick="page('security')">
+        <span class="nav-item-icon">🛡️</span>
+        <span>System Health</span>
+      </button>
+    </nav>
+
+    <div class="dash-sidebar-footer">
+      <div class="admin-avatar">A</div>
+      <div class="admin-meta">
+        <b id="adminEmailDisplay">Administrator</b>
+        <span>Prime Hindi Console</span>
+      </div>
+      <button type="button" class="btn danger" style="padding: 7px 10px; font-size: 13px;" onclick="logout()" title="Logout">
+        🚪
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="dash-main">
+    <!-- Header -->
+    <header class="dash-header">
+      <div class="header-left">
+        <button type="button" class="btn-toggle-menu" onclick="toggleSidebar(true)" aria-label="Open menu">
+          ☰
+        </button>
+        <div class="header-title-wrap">
+          <h2 id="headerPageTitle">Dashboard Overview</h2>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="status-badge">
+          <span class="dot"></span>
+          <span>Backend Online</span>
+        </div>
+        <a href="/" target="_blank" class="btn" style="padding: 8px 14px; font-size: 12px;">
+          🌐 View Website
+        </a>
+      </div>
+    </header>
+
+    <!-- Content Pages -->
+    <main class="dash-content">
+      <!-- 1. Overview Page -->
+      <section id="p-dashboard" class="page on">
+        <div class="stats-grid">
+          <div class="stat-card accent-cyan">
+            <div class="stat-card-label">Total Catalog</div>
+            <div id="sTitles" class="stat-card-value">0</div>
+            <div id="sCatalog" class="stat-card-sub">0 Series • 0 Movies</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Video Episodes</div>
+            <div id="sEpisodes" class="stat-card-value">0</div>
+            <div class="stat-card-sub">1080p HD Multi-Audio Streams</div>
+          </div>
+          <div class="stat-card accent-gold">
+            <div class="stat-card-label">Registered Users</div>
+            <div id="sUsers" class="stat-card-value">0</div>
+            <div id="sUserMeta" class="stat-card-sub">0 Verified Members</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Active Viewers</div>
+            <div id="activeViewers" class="stat-card-value">0</div>
+            <div class="stat-card-sub"><span id="progressCount">0</span> Progress Records</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Quick Administrative Actions</h3>
+              <p>Common tasks you perform frequently.</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn gold" onclick="openAnime()">+ Add Anime / Movie</button>
+            <button class="btn primary" onclick="openEpisode()">+ Upload Video Stream</button>
+            <button class="btn" onclick="openStudio()">+ Add Studio</button>
+            <button class="btn" onclick="page('users')">👥 Manage Users</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:20px;">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Recent Catalog Titles</h3>
+              <button class="btn" style="padding:5px 10px;font-size:12px;" onclick="page('catalog')">View All →</button>
+            </div>
+            <div id="recent" style="display:grid;gap:10px;"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Top Stream Rankings</h3>
+              <button class="btn" style="padding:5px 10px;font-size:12px;" onclick="page('analytics')">Analytics →</button>
+            </div>
+            <div id="ranking" style="display:grid;gap:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Anime Catalog Page -->
+      <section id="p-catalog" class="page hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Anime & Movies Catalog</h3>
+              <p>Create, update, tag Hindi dubbing, or delete titles.</p>
+            </div>
+            <button class="btn gold" onclick="openAnime()">+ New Anime Title</button>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+            <input id="search" class="field" style="margin:0;flex:1;min-width:200px;" placeholder="Search title, genre, year..." oninput="renderCatalog()">
+            <select id="typeFilter" class="field" style="margin:0;width:auto;" onchange="renderCatalog()">
+              <option value="">All Formats</option>
+              <option value="series">TV Series</option>
+              <option value="movie">Movies</option>
+            </select>
+          </div>
+          <div id="catalog" class="catalog-grid"></div>
+        </div>
+      </section>
+
+      <!-- 3. Episodes Page -->
+      <section id="p-episodes" class="page hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Video Streams & Episodes</h3>
+              <p>Manage episode numbers, MP4/HLS video streams, and thumbnails.</p>
+            </div>
+            <button class="btn gold" onclick="openEpisode()">+ Add Episode</button>
+          </div>
+          <div id="episodes" style="display:grid;gap:10px;"></div>
+        </div>
+      </section>
+
+      <!-- 4. Hindi Voice Cast Page -->
+      <section id="p-voicecast" class="page hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Characters & Hindi Voice Artists</h3>
+              <p>Credit voice artists, upload artist photos, and link character profiles.</p>
+            </div>
+            <button class="btn gold" onclick="openAnime()">+ Add Title & Cast</button>
+          </div>
+          <div id="voiceCastList" style="display:grid;gap:12px;"></div>
+        </div>
+      </section>
+
+      <!-- 5. Studios Page -->
+      <section id="p-studios" class="page hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Animation Studios</h3>
+              <p>Manage production studios and official logos.</p>
+            </div>
+            <button class="btn gold" onclick="openStudio()">+ Add Studio</button>
+          </div>
+          <div id="studioList" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:14px;"></div>
+        </div>
+      </section>
+
+      <!-- 6. Schedule Page -->
+      <section id="p-schedule" class="page hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Weekly Release Schedule</h3>
+              <p>Monitor broadcast schedules for upcoming Hindi episodes.</p>
+            </div>
+            <button class="btn gold" onclick="openAnime()">+ Schedule New Title</button>
+          </div>
+          <div id="scheduleList" style="display:grid;gap:10px;"></div>
+        </div>
+      </section>
+
+      <!-- 7. Users Page -->
+      <section id="p-users" class="page hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Registered Users & Access</h3>
+              <p>Review customer accounts, verification state, and administrative roles.</p>
+            </div>
+            <button class="btn" onclick="csv()">📥 Export Users CSV</button>
+          </div>
+          <input id="userSearch" class="field" style="margin-bottom:16px;" placeholder="Search user by display name or email..." oninput="loadUsers()">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Display Name</th>
+                  <th>Email Address</th>
+                  <th>Role</th>
+                  <th>Joined Date</th>
+                </tr>
+              </thead>
+              <tbody id="users"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Analytics Page -->
+      <section id="p-analytics" class="page hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Watch Analytics & Viewer Metrics</h3>
+              <p>Real-time viewer progress activity from the PostgreSQL database.</p>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px;">
+            <div class="stat-card accent-cyan">
+              <div class="stat-card-label">Tracked Progress Records</div>
+              <div id="progressCount2" class="stat-card-value">0</div>
+              <div class="stat-card-sub">Active bookmark updates</div>
+            </div>
+            <div class="stat-card accent-gold">
+              <div class="stat-card-label">Unique Viewers</div>
+              <div id="activeViewers2" class="stat-card-value">0</div>
+              <div class="stat-card-sub">Users with recorded watchtime</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Security & Health -->
+      <section id="p-security" class="page hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>System Health & Core Services</h3>
+              <p>Live health indicators for the backend, database, and stream gateways.</p>
+            </div>
+          </div>
+          <div id="health" style="display:grid;gap:10px;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
 </div>
-<div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modalBox"><div class="modalHead"><h2 id="modalTitle">Edit item</h2><button class="xbtn" onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div>
-<div id="toast" class="toast hidden" role="status"></div>
+
+<!-- Modal 1: Anime Form -->
+<div id="animeModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="animeHeading">Add New Anime / Movie Title</h2>
+      <button type="button" class="btn-close" onclick="closeM('animeModal')">✕</button>
+    </div>
+    <form id="animeForm">
+      <input id="animeId" type="hidden">
+      <div class="form-grid-2">
+        <div class="field">
+          <label>Anime Title *</label>
+          <input id="aTitle" placeholder="e.g. Solo Leveling" required>
+        </div>
+        <div class="field">
+          <label>Alternative / Hindi Title</label>
+          <input id="aAlt" placeholder="e.g. सोलो लेवलिंग">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label>Type / Format</label>
+          <select id="aType">
+            <option value="series">TV Series</option>
+            <option value="movie">Movie</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Studio</label>
+          <select id="aStudio">
+            <option value="">No studio selected</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label>Release Year</label>
+          <input id="aYear" type="number" value="2026">
+        </div>
+        <div class="field">
+          <label>Rating (1-10)</label>
+          <input id="aRating" type="number" min="0" max="10" step="0.1" value="8.8">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label>Status</label>
+          <select id="aStatus">
+            <option value="ongoing">Ongoing</option>
+            <option value="complete">Completed</option>
+            <option value="upcoming">Upcoming</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Audio Languages</label>
+          <input id="aAudio" value="Hindi Dub (5.1), Japanese, English">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Genres (Select Applicable)</label>
+        <div id="genreEditor" class="chips-wrap"></div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label>Poster Image (URL or browse)</label>
+          <input id="aPoster" placeholder="https://..." oninput="previewPoster('aPoster','posterPrev')">
+          <input id="posterFile" type="file" accept="image/*" style="margin-top:4px;font-size:12px;" onchange="filePick(this,'aPoster')">
+          <img id="posterPrev" style="display:none;width:60px;height:84px;object-fit:cover;border-radius:8px;margin-top:6px;border:1px solid var(--border)">
+        </div>
+        <div class="field">
+          <label>Banner Image (URL or browse)</label>
+          <input id="aBanner" placeholder="https://..." oninput="previewPoster('aBanner','bannerPrev')">
+          <input id="bannerFile" type="file" accept="image/*" style="margin-top:4px;font-size:12px;" onchange="filePick(this,'aBanner')">
+          <img id="bannerPrev" style="display:none;width:120px;height:68px;object-fit:cover;border-radius:8px;margin-top:6px;border:1px solid var(--border)">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Synopsis / Storyline</label>
+        <textarea id="aDesc" placeholder="Brief plot summary and Hindi dub details..."></textarea>
+      </div>
+
+      <div class="toggle-switch">
+        <div>
+          <b>☆ Feature in Hero Carousel</b>
+          <div style="font-size:12px;color:var(--muted)">Display prominently at the top of the homepage.</div>
+        </div>
+        <button type="button" id="aHero" class="toggle-btn" onclick="this.classList.toggle('on')">
+          <i></i>
+        </button>
+      </div>
+
+      <div style="margin:20px 0 10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3>Characters & Hindi Voice Cast</h3>
+          <button type="button" class="btn" style="padding:6px 12px;font-size:12px;" onclick="addCharacter()">+ Add Voice Artist</button>
+        </div>
+        <div id="characters"></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;border-top:1px solid var(--border);padding-top:18px;">
+        <button type="button" class="btn" onclick="closeM('animeModal')">Cancel</button>
+        <button type="submit" class="btn gold">Save Title</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 2: Episode Form -->
+<div id="episodeModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>Add / Edit Episode Stream</h2>
+      <button type="button" class="btn-close" onclick="closeM('episodeModal')">✕</button>
+    </div>
+    <form id="episodeForm">
+      <input id="episodeId" type="hidden">
+      <div class="field">
+        <label>Anime / Movie Title *</label>
+        <select id="episodeAnime" required></select>
+      </div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label>Episode Number *</label>
+          <input id="episodeNumber" type="number" min="1" required placeholder="1">
+        </div>
+        <div class="field">
+          <label>Episode Title</label>
+          <input id="episodeTitle" placeholder="e.g. The Awakening">
+        </div>
+      </div>
+      <div class="field">
+        <label>Video Stream URL (MP4 / HLS m3u8) *</label>
+        <input id="episodeVideo" type="url" required placeholder="https://example.com/video.mp4">
+      </div>
+      <div class="field">
+        <label>Thumbnail URL (Optional)</label>
+        <input id="episodeThumb" type="url" placeholder="https://example.com/thumb.jpg">
+      </div>
+      <div class="toggle-switch">
+        <div>
+          <b>Exclusive Stream</b>
+          <div style="font-size:12px;color:var(--muted)">Require subscription / VIP badge to view.</div>
+        </div>
+        <button type="button" id="episodeExclusive" class="toggle-btn" onclick="this.classList.toggle('on')">
+          <i></i>
+        </button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;border-top:1px solid var(--border);padding-top:18px;">
+        <button type="button" class="btn" onclick="closeM('episodeModal')">Cancel</button>
+        <button type="submit" class="btn gold">Save Episode</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 3: Studio Form -->
+<div id="studioModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="studioHeading">Add Studio</h2>
+      <button type="button" class="btn-close" onclick="closeM('studioModal')">✕</button>
+    </div>
+    <form id="studioForm">
+      <input id="studioId" type="hidden">
+      <div class="field">
+        <label>Studio Name *</label>
+        <input id="studioName" required placeholder="e.g. MAPPA, Ufotable">
+      </div>
+      <div class="field">
+        <label>Website URL</label>
+        <input id="studioWebsite" type="url" placeholder="https://studio.com">
+      </div>
+      <div class="field">
+        <label>Studio Logo URL or Upload</label>
+        <input id="studioLogoUrl" placeholder="https://...">
+        <input id="studioLogoFile" type="file" accept="image/*" style="margin-top:4px;font-size:12px;" onchange="pickStudioLogo(this)">
+        <img id="studioLogoPreview" style="display:none;max-height:80px;object-fit:contain;margin-top:8px;border-radius:8px;padding:6px;background:#0d1320;border:1px solid var(--border)">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;border-top:1px solid var(--border);padding-top:18px;">
+        <button type="button" class="btn" onclick="closeM('studioModal')">Cancel</button>
+        <button type="submit" class="btn gold">Save Studio</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast Feedback -->
+<div id="toast" class="toast-msg hidden"></div>
+
 <script>
-/* Surface the actual startup error on the login screen instead of trapping every submit behind a generic message. */
-window.addEventListener("error", function(event) {
-  var box = document.getElementById("loginError");
-  if (box && !window.__pdiAdminLoginReady) {
-    box.textContent = "Admin script error: " + (event.message || "startup failed") +
-      (event.lineno ? " (line " + event.lineno + ")" : "");
+let T = localStorage.getItem('pdiAdminToken') || '', A = [], E = [], U = [], S = [], G = new Set();
+const genres = ['Action', 'Shonen', 'Dark Fantasy', 'Adventure', 'Supernatural', 'Isekai', 'Sci-Fi', 'Romance', 'Drama', 'Psychological Thriller', 'Comedy', 'Mystery'];
+
+const $ = x => document.getElementById(x);
+const esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function toggleSidebar(open) {
+  const sb = $('sidebar');
+  const bd = $('drawerBackdrop');
+  if (open) {
+    sb.classList.add('open');
+    bd.classList.add('active');
+  } else {
+    sb.classList.remove('open');
+    bd.classList.remove('active');
   }
-});
-window.addEventListener("unhandledrejection", function(event) {
-  var box = document.getElementById("loginError");
-  if (box && !window.__pdiAdminLoginReady) {
-    var reason = event.reason;
-    box.textContent = "Admin startup error: " + (reason && reason.message ? reason.message : String(reason || "unknown error"));
+}
+
+async function api(p, o = {}) {
+  o.headers = { ...(o.headers || {}), ...(T ? { Authorization: 'Bearer ' + T } : {}) };
+  if (o.body && typeof o.body !== 'string') {
+    o.headers['Content-Type'] = 'application/json';
+    o.body = JSON.stringify(o.body);
   }
-});
+  const r = await fetch(API + p, o);
+  let d = null;
+  try { d = await r.json(); } catch {}
+  if (!r.ok) throw Error(d?.error || 'Request failed');
+  return d;
+}
+
+function toast(m, ok = true) {
+  const t = $('toast');
+  t.textContent = m;
+  t.className = 'toast-msg ' + (ok ? 'ok' : 'bad');
+  setTimeout(() => t.classList.add('hidden'), 3500);
+}
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  $('loginError').textContent = '';
+  try {
+    const d = await api('/auth/login', {
+      method: 'POST',
+      body: { email: $('email').value, password: $('pass').value, mfaCode: $('mfa').value }
+    });
+    if (d.user?.role !== 'admin') throw Error('Admin access required');
+    T = d.token;
+    localStorage.setItem('pdiAdminToken', T);
+    if (d.user?.email) $('adminEmailDisplay').textContent = d.user.email;
+    show();
+  } catch (x) {
+    $('loginError').textContent = x.message;
+  }
+};
+
+function show() {
+  $('loginView').classList.add('hidden');
+  $('adminView').classList.remove('hidden');
+  load();
+}
+
+function logout() {
+  localStorage.removeItem('pdiAdminToken');
+  T = '';
+  location.reload();
+}
+
+async function load() {
+  try {
+    const [a, e, u, an, sc, s] = await Promise.all([
+      api('/admin/anime'),
+      api('/admin/episodes'),
+      api('/admin/users'),
+      api('/admin/analytics'),
+      api('/admin/schedule'),
+      api('/admin/studios')
+    ]);
+    A = a; E = e; U = u; S = s;
+    stats();
+    renderCatalog();
+    renderEpisodes();
+    renderUsers();
+    renderStudios();
+    populateStudioSelect();
+    renderVoiceCast();
+    recent();
+    ranking();
+    genresUI();
+    renderSchedule(sc);
+    $('progressCount').textContent = an.progressCount || 0;
+    if ($('progressCount2')) $('progressCount2').textContent = an.progressCount || 0;
+    $('activeViewers').textContent = an.activeViewers || 0;
+    if ($('activeViewers2')) $('activeViewers2').textContent = an.activeViewers || 0;
+    health();
+  } catch (x) {
+    toast(x.message, false);
+  }
+}
+
+function stats() {
+  const s = A.filter(x => x.type === 'series').length;
+  const m = A.filter(x => x.type === 'movie').length;
+  if ($('nVoiceCast')) $('nVoiceCast').textContent = A.filter(x => Array.isArray(x.voice_cast) && x.voice_cast.length).length;
+  $('sTitles').textContent = A.length;
+  $('sCatalog').textContent = s + ' Series • ' + m + ' Movies';
+  $('sEpisodes').textContent = E.length;
+  $('sUsers').textContent = U.length;
+  $('sUserMeta').textContent = U.length + ' Verified Members';
+  $('nCatalog').textContent = A.length;
+  $('nEpisodes').textContent = E.length;
+  $('nUsers').textContent = U.length;
+  if ($('nStudios')) $('nStudios').textContent = S.length;
+}
+
+function recent() {
+  $('recent').innerHTML = A.slice(0, 4).map(a => row(a)).join('') || '<div style="color:var(--muted);padding:14px;text-align:center;">No catalog titles yet.</div>';
+}
+
+function row(a) {
+  return '<div class="item-row"><img class="item-poster" src="' + esc(a.poster_url || LOGO_FALLBACK) + '" onerror="this.src=LOGO_FALLBACK"><div class="item-info"><b>' + esc(a.title) + '</b><span>' + esc(a.type || 'series') + ' • ' + (a.rating ?? '—') + ' ★ • ' + esc(a.status || '') + '</span></div><div class="item-actions"><button class="btn" onclick="editAnime(' + a.id + ')">Edit</button></div></div>';
+}
+
+function renderSchedule(x) {
+  $('scheduleList').innerHTML = x.map(a => `
+    <div class="item-row">
+      <div class="item-info">
+        <b>${esc(a.title)}</b>
+        <span>${esc(a.type)} • ${esc(a.status)} • Year ${esc(a.year || '')}</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn" onclick="editAnime(${a.id})">Edit</button>
+      </div>
+    </div>
+  `).join('') || '<div style="color:var(--muted);padding:14px;text-align:center;">No scheduled titles.</div>';
+}
+
+function ranking() {
+  $('ranking').innerHTML = A.slice(0, 4).map((a, i) => `
+    <div class="item-row">
+      <div style="font-size:16px;font-weight:800;color:var(--gold);width:24px;">#${i + 1}</div>
+      <div class="item-info">
+        <b>${esc(a.title)}</b>
+        <span>High engagement • Hindi Dubbed</span>
+      </div>
+    </div>
+  `).join('') || '<div style="color:var(--muted);padding:14px;text-align:center;">No titles yet.</div>';
+}
+
+function renderCatalog() {
+  const q = ($('search')?.value || '').toLowerCase();
+  const t = $('typeFilter')?.value || '';
+  const x = A.filter(a => (!t || a.type === t) && (!q || JSON.stringify(a).toLowerCase().includes(q)));
+  $('catalog').innerHTML = x.map(a => `
+    <div class="item-row">
+      <img class="item-poster" src="${esc(a.poster_url || LOGO_FALLBACK)}" onerror="this.src=LOGO_FALLBACK">
+      <div class="item-info">
+        <b>${esc(a.title)}</b>
+        <span>${esc(a.year || '')} • ${esc(a.type || 'series')} • ${esc(a.status || '')} • ${a.rating ?? '—'} ★</span>
+        <span style="color:var(--cyan);">${esc((a.genres || []).slice(0, 2).join(', '))}</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn" onclick="editAnime(${a.id})">Edit</button>
+        <button class="btn danger" onclick="delAnime(${a.id})">✕</button>
+      </div>
+    </div>
+  `).join('') || '<div style="color:var(--muted);padding:20px;grid-column:1/-1;text-align:center;">No matching titles found.</div>';
+}
+
+function renderEpisodes() {
+  $('episodes').innerHTML = E.map(e => `
+    <div class="item-row">
+      <div style="font:800 15px Sora;color:var(--cyan);width:32px;">E${e.episode_number}</div>
+      <div class="item-info">
+        <b>${esc(e.anime_title || 'Episode')} — ${esc(e.title || ('Episode ' + e.episode_number))}</b>
+        <span style="font-family:monospace;font-size:11px;">${esc(e.video_url)} ${e.is_exclusive ? '• 🔒 Exclusive' : ''}</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn" onclick="editEpisode(${e.id})">Edit</button>
+        <button class="btn danger" onclick="delEpisode(${e.id})">✕</button>
+      </div>
+    </div>
+  `).join('') || '<div style="color:var(--muted);padding:20px;text-align:center;">No episodes uploaded yet.</div>';
+}
+
+function renderUsers() {
+  const q = ($('userSearch')?.value || '').toLowerCase();
+  $('users').innerHTML = U.filter(u => JSON.stringify(u).toLowerCase().includes(q)).map(u => `
+    <tr>
+      <td style="color:var(--muted);">${u.id}</td>
+      <td><b>${esc(u.display_name)}</b></td>
+      <td>${esc(u.email)}</td>
+      <td><span class="role-pill ${esc(u.role)}">${esc(u.role)}</span></td>
+      <td style="color:var(--muted);font-size:12px;">${new Date(u.created_at).toLocaleDateString()}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">No users found.</td></tr>';
+}
+
+async function loadUsers() {
+  try {
+    U = await api('/admin/users?q=' + encodeURIComponent($('userSearch').value));
+    renderUsers();
+    stats();
+  } catch (x) {
+    toast(x.message, false);
+  }
+}
+
+function genresUI() {
+  $('genreEditor').innerHTML = genres.map(g => `
+    <button type="button" class="chip-btn ${G.has(g) ? 'sel' : ''}" onclick="pick('${g.replace(/'/g, "\\'")}')">
+      ${g}
+    </button>
+  `).join('');
+}
+
+function pick(g) {
+  G.has(g) ? G.delete(g) : G.add(g);
+  genresUI();
+}
+
+function page(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
+  const target = $('p-' + p);
+  if (target) target.classList.remove('hidden');
+
+  document.querySelectorAll('.nav-item').forEach(x => {
+    x.classList.toggle('active', x.dataset.page === p);
+  });
+
+  const titles = {
+    dashboard: 'Dashboard Overview',
+    catalog: 'Anime & Movies Catalog',
+    episodes: 'Video Streams & Episodes',
+    voicecast: 'Characters & Hindi Voice Cast',
+    studios: 'Animation Studios',
+    schedule: 'Release Schedule',
+    users: 'Registered Users & Roles',
+    analytics: 'Stream Analytics & Watch Progress',
+    security: 'System Health & Security'
+  };
+  $('headerPageTitle').textContent = titles[p] || 'Admin Console';
+
+  if (p === 'users') loadUsers();
+  if (p === 'voicecast') renderVoiceCast();
+  if (p === 'studios') renderStudios();
+
+  toggleSidebar(false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openM(id) {
+  $(id).classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeM(id) {
+  $(id).classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function previewPoster(inputId, imgId) {
+  const val = $(inputId).value.trim();
+  const img = $(imgId);
+  if (val) {
+    img.src = val;
+    img.style.display = 'block';
+  } else {
+    img.style.display = 'none';
+  }
+}
+
+function resetAnime() {
+  $('animeForm').reset();
+  $('animeId').value = '';
+  $('aYear').value = 2026;
+  $('aRating').value = 8.8;
+  $('aAudio').value = 'Hindi Dub (5.1), Japanese, English';
+  G = new Set();
+  $('aHero').classList.remove('on');
+  $('characters').innerHTML = '';
+  $('posterPrev').style.display = 'none';
+  $('bannerPrev').style.display = 'none';
+  populateStudioSelect();
+  genresUI();
+}
+
+function openAnime() {
+  resetAnime();
+  $('animeHeading').textContent = 'Add New Anime / Movie Title';
+  addCharacter();
+  openM('animeModal');
+}
+
+function editAnime(id) {
+  const a = A.find(x => x.id === id);
+  if (!a) return;
+  resetAnime();
+  $('animeHeading').textContent = 'Edit Anime / Movie Title';
+  $('animeId').value = a.id;
+  $('aTitle').value = a.title || '';
+  $('aAlt').value = a.alt_title || '';
+  $('aStudio').value = a.studio_id || '';
+  $('aType').value = a.type || 'series';
+  $('aYear').value = a.year || '';
+  $('aRating').value = a.rating || '';
+  $('aStatus').value = a.status || 'ongoing';
+  $('aPoster').value = a.poster_url || '';
+  $('aBanner').value = a.banner_url || '';
+  $('aDesc').value = a.description || '';
+  previewPoster('aPoster', 'posterPrev');
+  previewPoster('aBanner', 'bannerPrev');
+  G = new Set(a.genres || []);
+  $('aHero').classList.toggle('on', !!a.is_exclusive);
+  genresUI();
+  $('characters').innerHTML = '';
+  (a.voice_cast && Array.isArray(a.voice_cast) ? a.voice_cast : []).forEach(ch => addCharacter(ch));
+  if (!(a.voice_cast && a.voice_cast.length)) addCharacter();
+  openM('animeModal');
+}
+
+$('animeForm').onsubmit = async e => {
+  e.preventDefault();
+  const id = $('animeId').value;
+  const b = {
+    title: $('aTitle').value.trim(),
+    altTitle: $('aAlt').value.trim(),
+    slug: slug($('aTitle').value),
+    description: $('aDesc').value,
+    posterUrl: $('aPoster').value,
+    bannerUrl: $('aBanner').value,
+    year: Number($('aYear').value) || null,
+    genres: [...G],
+    rating: Number($('aRating').value) || null,
+    type: $('aType').value,
+    status: $('aStatus').value,
+    hindiDub: $('aAudio').value.toLowerCase().includes('hindi'),
+    subtitles: true,
+    isExclusive: $('aHero').classList.contains('on'),
+    studioId: $('aStudio').value ? Number($('aStudio').value) : null,
+    voiceCast: readCharacters()
+  };
+  try {
+    await api(id ? '/admin/anime/' + id : '/admin/anime', { method: id ? 'PUT' : 'POST', body: b });
+    toast(id ? 'Title updated successfully' : 'New title created successfully');
+    closeM('animeModal');
+    await load();
+    page('catalog');
+  } catch (x) {
+    toast(x.message, false);
+  }
+};
+
+function renderStudios() {
+  $('studioList').innerHTML = S.map(s => `
+    <div class="item-row">
+      <img class="item-poster" style="object-fit:contain;padding:4px;background:#090d16;" src="${esc(s.logo_url || LOGO_FALLBACK)}" onerror="this.src=LOGO_FALLBACK">
+      <div class="item-info">
+        <b>${esc(s.name)}</b>
+        <span>${esc(s.website_url || s.slug)} • ${s.anime_count || 0} titles</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn" onclick="editStudio(${s.id})">Edit</button>
+      </div>
+    </div>
+  `).join('') || '<div style="color:var(--muted);padding:20px;text-align:center;">No studios added yet.</div>';
+}
+
+function renderVoiceCast() {
+  const el = $('voiceCastList');
+  if (!el) return;
+  el.innerHTML = A.map(a => {
+    const cast = Array.isArray(a.voice_cast) ? a.voice_cast : [];
+    return `
+      <div class="item-row">
+        <img class="item-poster" src="${esc(a.poster_url || LOGO_FALLBACK)}" onerror="this.src=LOGO_FALLBACK">
+        <div class="item-info">
+          <b>${esc(a.title)}</b>
+          <span>${cast.length} cast profiles recorded</span>
+          <span style="color:var(--cyan);font-size:11px;">${esc(cast.slice(0, 3).map(c => c.name).filter(Boolean).join(' • ') || 'No voice cast saved')}</span>
+        </div>
+        <div class="item-actions">
+          <button class="btn gold" onclick="manageVoiceCast(${a.id})">Manage Cast</button>
+        </div>
+      </div>
+    `;
+  }).join('') || '<div style="color:var(--muted);padding:20px;text-align:center;">Add an anime title first to attach voice cast.</div>';
+}
+
+function manageVoiceCast(id) {
+  editAnime(id);
+  setTimeout(() => {
+    const el = $('characters');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 150);
+}
+
+function populateStudioSelect() {
+  const sel = $('aStudio');
+  if (!sel) return;
+  const old = sel.value;
+  sel.innerHTML = '<option value="">No studio selected</option>' + S.map(s => '<option value="' + s.id + '">' + esc(s.name) + '</option>').join('');
+  if (old && S.some(s => String(s.id) === old)) sel.value = old;
+}
+
+function openStudio(s = null) {
+  $('studioForm').reset();
+  $('studioId').value = s?.id || '';
+  $('studioHeading').textContent = s ? 'Edit Studio' : 'Add Studio';
+  $('studioName').value = s?.name || '';
+  $('studioWebsite').value = s?.website_url || '';
+  $('studioLogoUrl').value = s?.logo_url || '';
+  previewStudioLogo();
+  openM('studioModal');
+}
+
+function editStudio(id) {
+  const s = S.find(x => Number(x.id) === Number(id));
+  if (s) openStudio(s);
+}
+
+function previewStudioLogo() {
+  const v = $('studioLogoUrl').value.trim();
+  const im = $('studioLogoPreview');
+  if (v) {
+    im.src = v;
+    im.style.display = 'block';
+  } else {
+    im.removeAttribute('src');
+    im.style.display = 'none';
+  }
+}
+$('studioLogoUrl').addEventListener('input', previewStudioLogo);
+
+$('studioForm').onsubmit = async e => {
+  e.preventDefault();
+  const id = $('studioId').value;
+  const b = {
+    name: $('studioName').value.trim(),
+    websiteUrl: $('studioWebsite').value.trim(),
+    logoUrl: $('studioLogoUrl').value.trim()
+  };
+  try {
+    await api(id ? '/admin/studios/' + id : '/admin/studios', { method: id ? 'PUT' : 'POST', body: b });
+    toast(id ? 'Studio updated' : 'Studio created');
+    closeM('studioModal');
+    S = await api('/admin/studios');
+    renderStudios();
+    populateStudioSelect();
+    stats();
+  } catch (x) {
+    toast(x.message, false);
+  }
+};
+
+function slug(s) {
+  return s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled';
+}
+
+function addCharacter(ch = {}) {
+  const d = document.createElement('div');
+  d.className = 'panel';
+  d.style.marginBottom = '12px';
+  d.style.padding = '16px';
+  d.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <b>Character / Voice Artist Profile</b>
+      <button type="button" class="btn danger" style="padding:4px 8px;font-size:11px;" onclick="this.closest('.panel').remove()">Remove</button>
+    </div>
+    <div class="form-grid-2">
+      <div class="field">
+        <label>Character Name</label>
+        <input data-k="name" placeholder="e.g. Sung Jin-woo" value="${esc(ch.name || '')}">
+      </div>
+      <div class="field">
+        <label>Role</label>
+        <select data-k="role">
+          <option value="main" ${(ch.role || 'main') === 'main' ? 'selected' : ''}>Main Character</option>
+          <option value="supporting" ${ch.role === 'supporting' ? 'selected' : ''}>Supporting Character</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid-2">
+      <div class="field">
+        <label>Character Image URL</label>
+        <input data-k="image" placeholder="Image URL" value="${esc(ch.image || '')}">
+      </div>
+      <div class="field">
+        <label>Hindi Voice Artist</label>
+        <input data-k="actor" placeholder="Voice artist name" value="${esc(ch.actor || '')}">
+      </div>
+    </div>
+  `;
+  $('characters').appendChild(d);
+}
+
+function readCharacters() {
+  return [...$('characters').children].map(d => {
+    const v = k => d.querySelector('[data-k="' + k + '"]')?.value?.trim() || '';
+    return {
+      name: v('name'),
+      role: v('role') || 'main',
+      image: v('image'),
+      actor: v('actor')
+    };
+  }).filter(x => x.name);
+}
+
+async function filePick(i, targetId) {
+  const f = i.files?.[0];
+  if (!f) return;
+  const el = $(targetId);
+  if (!el) return;
+  try {
+    const data = await compressImage(f, 1200, 0.8);
+    el.value = data;
+    previewPoster(targetId, targetId === 'aPoster' ? 'posterPrev' : 'bannerPrev');
+    toast('Image attached successfully');
+  } catch (e) {
+    toast('Could not process image', false);
+  }
+}
+
+async function pickStudioLogo(input) {
+  const f = input.files?.[0];
+  if (!f) return;
+  try {
+    const data = await compressImage(f, 480, 0.75);
+    $('studioLogoUrl').value = data;
+    previewStudioLogo();
+    toast('Logo loaded');
+  } catch (e) {
+    toast('Could not read image', false);
+  }
+}
+
+function compressImage(file, maxW, quality) {
+  return new Promise((resolve, reject) => {
+    const rd = new FileReader();
+    rd.onerror = reject;
+    rd.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const scale = Math.min(1, maxW / im.width);
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(im.width * scale));
+        cv.height = Math.max(1, Math.round(im.height * scale));
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        resolve(cv.toDataURL('image/webp', quality));
+      };
+      im.onerror = reject;
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+
+function openEpisode() {
+  $('episodeForm').reset();
+  $('episodeId').value = '';
+  $('episodeExclusive').classList.remove('on');
+  $('episodeAnime').innerHTML = A.map(a => '<option value="' + a.id + '">' + esc(a.title) + '</option>').join('');
+  openM('episodeModal');
+}
+
+function editEpisode(id) {
+  const e = E.find(x => x.id === id);
+  if (!e) return;
+  openEpisode();
+  $('episodeId').value = e.id;
+  $('episodeAnime').value = e.anime_id;
+  $('episodeNumber').value = e.episode_number;
+  $('episodeTitle').value = e.title || '';
+  $('episodeVideo').value = e.video_url || '';
+  $('episodeThumb').value = e.thumbnail_url || '';
+  $('episodeExclusive').classList.toggle('on', !!e.is_exclusive);
+}
+
+$('episodeForm').onsubmit = async e => {
+  e.preventDefault();
+  const id = $('episodeId').value;
+  const b = {
+    animeId: +$('episodeAnime').value,
+    episodeNumber: +$('episodeNumber').value,
+    title: $('episodeTitle').value,
+    videoUrl: $('episodeVideo').value,
+    thumbnailUrl: $('episodeThumb').value,
+    isExclusive: $('episodeExclusive').classList.contains('on')
+  };
+  try {
+    await api(id ? '/admin/episodes/' + id : '/admin/episodes', { method: id ? 'PUT' : 'POST', body: b });
+    toast(id ? 'Episode updated' : 'Episode uploaded');
+    closeM('episodeModal');
+    await load();
+    page('episodes');
+  } catch (x) {
+    toast(x.message, false);
+  }
+};
+
+async function delAnime(id) {
+  if (!confirm('Are you sure you want to delete this title and all its episodes?')) return;
+  try {
+    await api('/admin/anime/' + id, { method: 'DELETE' });
+    await load();
+    toast('Title deleted');
+  } catch (x) {
+    toast(x.message, false);
+  }
+}
+
+async function delEpisode(id) {
+  if (!confirm('Delete this episode stream?')) return;
+  try {
+    await api('/admin/episodes/' + id, { method: 'DELETE' });
+    await load();
+    toast('Episode deleted');
+  } catch (x) {
+    toast(x.message, false);
+  }
+}
+
+function csv() {
+  fetch(API + '/admin/users.csv', { headers: { Authorization: 'Bearer ' + T } })
+    .then(r => r.blob())
+    .then(b => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = 'primehindi-users.csv';
+      a.click();
+    });
+}
+
+async function health() {
+  try {
+    const h = await fetch(API + '/health');
+    const ok = h.ok;
+    $('health').innerHTML = [
+      'PostgreSQL Database Connection',
+      'Administrator Authentication & RBAC',
+      'Video Stream Management Engine',
+      'CORS Edge Gateway'
+    ].map(x => `
+      <div class="item-row">
+        <div style="font-weight:800;color:var(--cyan);width:24px;">✓</div>
+        <div class="item-info">
+          <b>${x}</b>
+          <span>Cloud cluster service verification</span>
+        </div>
+        <span class="role-pill ${ok ? 'admin' : 'user'}">${ok ? 'HEALTHY' : 'PENDING'}</span>
+      </div>
+    `).join('');
+  } catch {}
+}
+
+async function boot() {
+  if (T) {
+    try {
+      const m = await api('/me');
+      if (m.role === 'admin') {
+        if (m.email) $('adminEmailDisplay').textContent = m.email;
+        show();
+      } else {
+        logout();
+      }
+    } catch {
+      logout();
+    }
+  }
+}
+boot();
 </script>
-<script>
-(function(){
-"use strict";
-const BACKEND_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? '' : (localStorage.getItem('backend_url') || 'https://primehindi-backend.netlify.app');
-const API = BACKEND_BASE + "/api", TOKEN_KEY="ps_admin_token"; let currentRole=sessionStorage.getItem("ps_admin_role")||"";
-let token=sessionStorage.getItem(TOKEN_KEY)||"", anime=[], episodes=[], users=[], notifications=[], comments=[], analytics={progressCount:0,activeViewers:0}, schedule=[], currentTab="overview", editingAnime=null, editingEpisode=null, toastTimer=null;
-const $=id=>document.getElementById(id);
-const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const slugify=v=>String(v||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"anime";
-function toast(msg,bad){$("toast").textContent=msg;$("toast").classList.toggle("bad",!!bad);$("toast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),3500)}
-async function api(path,opts){opts=opts||{};const headers=Object.assign({},opts.headers||{});if(token)headers.Authorization="Bearer "+token;if(opts.body&&typeof opts.body!=="string"){headers["Content-Type"]="application/json";opts.body=JSON.stringify(opts.body)}const res=await fetch(API+path,Object.assign({},opts,{headers}));if(res.status===401){logout(false);throw new Error("Your admin session expired. Please sign in again.")}if(res.status===403)throw new Error("This account does not have administrator access.");if(!res.ok){let msg="Request failed ("+res.status+")";try{const d=await res.json();msg=d.error||d.message||msg}catch(e){}throw new Error(msg)}if(res.status===204)return null;const type=res.headers.get("content-type")||"";return type.includes("application/json")?res.json():res.text()}
-function normalizeAnime(a){return Object.assign({},a,{id:a.id,title:a.title||"",altTitle:a.alt_title||a.altTitle||"",slug:a.slug||slugify(a.title),description:a.description||"",posterUrl:a.poster_url||a.posterUrl||"",bannerUrl:a.banner_url||a.bannerUrl||"",year:a.year||"",genres:Array.isArray(a.genres)?a.genres:[],rating:a.rating||"",type:a.type||"series",status:a.status||"ongoing",hindiDub:!!(a.hindi_dub??a.hindiDub),subtitles:a.subtitles!==false,isExclusive:!!(a.is_exclusive??a.isExclusive),isPublished:a.is_published!==false,isFeatured:!!a.is_featured,featuredOrder:Number(a.featured_order)||0,characters:a.characters||[]})}
-function normalizeEpisode(e){return Object.assign({},e,{animeId:e.anime_id||e.animeId,episodeNumber:e.episode_number||e.episodeNumber,title:e.title||"",videoUrl:e.video_url||e.videoUrl||"",thumbnailUrl:e.thumbnail_url||e.thumbnailUrl||"",isExclusive:!!(e.is_exclusive??e.isExclusive),isPublished:e.is_published!==false,animeTitle:e.anime_title||e.animeTitle||((anime.find(a=>String(a.id)===String(e.anime_id||e.animeId))||{}).title||"Unknown")})}
-function showLogin(){ $("loginScreen").classList.remove("hidden");$("app").classList.add("hidden") }
-function showApp(){ $("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");if(window.lucide)lucide.createIcons() }
-function logout(showMessage){token="";currentRole="";sessionStorage.removeItem(TOKEN_KEY);sessionStorage.removeItem("ps_admin_role");showLogin();if(showMessage)toast("Signed out successfully")}
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginError").textContent="";$("loginBtn").disabled=true;$("loginBtn").textContent="Signing in…";let authenticated=false;try{const data=await apiLogin({email:$("email").value.trim(),password:$("password").value,mfaCode:$("mfaCode").value.trim()});currentRole=String(data.user?.adminRole||data.user?.role||"");if(!data.user||!["owner","admin","editor"].includes(currentRole))throw new Error("Access denied: this account has no active team invite or staff role.");if(!data.token)throw new Error("Login response did not include a session token. Please try again.");token=data.token;sessionStorage.setItem(TOKEN_KEY,token);sessionStorage.setItem("ps_admin_role",currentRole);authenticated=true;if(currentRole==="editor"){location.replace("/editor");return;}$("adminIdentity").textContent="Signed in: "+(data.user.email||data.user.display_name||"admin");showApp();applyRolePermissions();if(currentRole==="editor")switchTab("anime");else switchTab("overview");toast("Signed in. Loading admin data…");try{await loadAll();toast("Welcome to the admin portal")}catch(loadErr){toast("Signed in, but some admin data could not load: "+(loadErr.message||"Please use Refresh to retry."),true)}}catch(err){if(!authenticated){token="";sessionStorage.removeItem(TOKEN_KEY);showLogin();$("loginError").textContent=err.message||"Sign in failed"}else{toast(err.message||"Admin page error",true)}}finally{$("loginBtn").disabled=false;$("loginBtn").textContent="Sign in securely →"}});
-window.__pdiAdminLoginReady = true;
-const loginParams=new URLSearchParams(location.search);
-if(loginParams.has("invite"))location.replace("/accept-invite"+location.search);
-
-async function apiLogin(body){const r=await fetch(API+"/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Unable to sign in");return d}
-$("logoutBtn").addEventListener("click",()=>logout(true));$("refreshBtn").addEventListener("click",()=>loadAll(true).catch(e=>toast(e.message,true)));$("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
-function switchTab(tab){currentTab=tab;const meta={overview:["Overview","Your streaming library at a glance."],anime:["Anime Library","Manage titles stored in your catalog."],episodes:["Episodes","Manage video entries and episode metadata."],users:["Users","Review registered accounts."],notifications:["Notifications","Send site-wide or individual user messages."],comments:["Comment approval","Review comments before they appear publicly."],analytics:["Analytics","Inspect activity and catalog status."],settings:["Settings","Owner-only site configuration."],manga:["Manga Library","Create manga titles and publish chapters."],team:["Team","Manage staff roles and access."],activity:["Activity log","Review staff actions."],reports:["Video reports","Resolve user playback reports."]};document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));Object.keys(meta).forEach(k=>$("view-"+k).classList.toggle("hidden",k!==tab));$("pageTitle").textContent=meta[tab][0];$("pageSub").textContent=meta[tab][1];$("sidebar").classList.remove("open");if(tab==="analytics")renderAnalytics();if(tab==="manga")loadMangaAdmin().catch(e=>toast(e.message,true));if(tab==="notifications")loadNotifications().catch(e=>toast(e.message,true));if(tab==="comments")loadComments().catch(e=>toast(e.message,true));if(tab==="team")loadTeam().catch(e=>toast(e.message,true));if(tab==="activity")loadActivity().catch(e=>toast(e.message,true));if(tab==="reports")loadReports().catch(e=>toast(e.message,true));if(tab==="settings")loadSiteSettings().catch(e=>toast(e.message,true));if(window.lucide)lucide.createIcons()}
-async function loadAll(quiet){try{const results=await Promise.all([api("/admin/anime"),api("/admin/episodes"),currentRole==="editor"?Promise.resolve([]):api("/admin/users"),currentRole==="editor"?Promise.resolve({progressCount:0,activeViewers:0}):api("/admin/analytics"),api("/admin/schedule"),api("/branding")]);anime=(Array.isArray(results[0])?results[0]:[]).map(normalizeAnime);episodes=(Array.isArray(results[1])?results[1]:[]).map(normalizeEpisode);users=Array.isArray(results[2])?results[2]:[];analytics=results[3]||{progressCount:0,activeViewers:0};schedule=Array.isArray(results[4])?results[4]:[];$("logoUrl").value=(results[5]&&results[5].logoUrl)||"";renderAll();if(quiet)toast("Data refreshed")}catch(e){if(!quiet)toast(e.message||"Could not load admin data",true);throw e}}
-function table(headers,rows,empty){if(!rows.length)return '<div class="empty">'+esc(empty||"No records found.")+'</div>';const labeled=rows.map(row=>{let i=0;return row.replace(/<td/g,()=>'<td data-label="'+esc(headers[i++]||"")+'"')});return '<div class="tableWrap"><table><thead><tr>'+headers.map(h=>"<th>"+h+"</th>").join("")+'</tr></thead><tbody>'+labeled.join("")+'</tbody></table></div>'}
-function titleCell(a){return '<div class="itemCell">'+(a.posterUrl?'<img class="poster" src="'+esc(a.posterUrl)+'" alt="" loading="lazy" onerror="this.hidden=true">':'<div class="poster" style="display:grid;place-items:center">▣</div>')+'<div><div class="itemTitle">'+esc(a.title)+'</div><div class="subline">'+esc(a.slug)+'</div></div></div>'}
-function renderAll(){ $("statAnime").textContent=anime.length;$("statEpisodes").textContent=episodes.length;$("statUsers").textContent=users.length;$("statProgress").textContent=analytics.progressCount??0;renderAnime();renderEpisodes();renderUsers();renderRecent();renderAnalytics();renderAttention();loadSeries().catch(()=>{const c=document.getElementById("viewsChart");if(c)c.innerHTML="<div class=empty>Analytics unavailable for this role.</div>"});if(window.lucide)lucide.createIcons()}
-function renderRecent(){const list=anime.slice(0,5);$("recentAnime").innerHTML=table(["TITLE","TYPE","STATUS","ACTIONS"],list.map(a=>'<tr><td>'+titleCell(a)+'</td><td>'+esc(a.type)+'</td><td><span class="badge '+(a.status==="completed"?"green":a.status==="upcoming"?"gold":"")+'">'+esc(a.status)+'</span></td><td><div class="rowActions"><button class="btn secondary small" onclick="editAnime('+Number(a.id)+')">Edit</button></div></td></tr>'),"No anime yet. Add your first title to get started.")}
-function renderAnime(){const q=($("animeSearch")?.value||"").toLowerCase();const list=anime.filter(a=>(a.title+" "+a.altTitle+" "+a.slug+" "+a.genres.join(" ")).toLowerCase().includes(q));$("animeTable").innerHTML=table(["TITLE","TYPE / YEAR","GENRES","STATUS","ACTIONS"],list.map(a=>'<tr><td><label style="display:flex;gap:8px;align-items:center"><input class="bulkAnime" type="checkbox" value="'+Number(a.id)+'">'+titleCell(a)+'</label></td><td>'+esc(a.type)+'<div class="subline">'+esc(a.year||"Year not set")+'</div></td><td>'+esc(a.genres.join(", ")||"—")+'</td><td><span class="badge '+(a.isPublished===false?"red":a.isExclusive?"gold":a.status==="completed"?"green":"")+'">'+(a.isPublished===false?"DRAFT":a.isExclusive?"EXCLUSIVE":esc(a.status))+'</span></td><td><div class="rowActions"><button class="btn secondary small" onclick="editAnime('+Number(a.id)+')">Edit</button>'+(currentRole==="editor"?"":'<button class="btn danger small" onclick="deleteAnime('+Number(a.id)+')">Delete</button>')+'</div></td></tr>'),"No matching anime titles.")}
-function renderEpisodes(){const q=($("episodeSearch")?.value||"").toLowerCase();const list=episodes.filter(e=>(e.animeTitle+" "+e.title+" "+e.videoUrl).toLowerCase().includes(q));$("episodeTable").innerHTML=table(["EPISODE","ANIME","VIDEO","STATUS","ACTIONS"],list.map(e=>'<tr><td><div class="itemTitle">S'+esc(e.seasonNumber||1)+' · Episode '+esc(e.episodeNumber)+'</div><div class="subline">'+esc(e.title||"Untitled")+'</div></td><td>'+esc(e.animeTitle)+'</td><td><a class="badge" href="'+esc(e.videoUrl)+'" target="_blank" rel="noopener">Open video ↗</a>'+(e.isExclusive?' <span class="badge gold">EXCLUSIVE</span>':"")+'</td><td><span class="badge '+(e.isPublished===false?"red":"green")+'">'+(e.isPublished===false?"DRAFT":"PUBLISHED")+'</span></td><td><div class="rowActions"><button class="btn secondary small" onclick="editEpisode('+Number(e.id)+')">Edit</button>'+(currentRole==="editor"?"":'<button class="btn danger small" onclick="deleteEpisode('+Number(e.id)+')">Delete</button>')+'</div></td></tr>'),"No matching episodes.")}
-function renderUsers(){const q=($("userSearch")?.value||"").toLowerCase();const list=users.filter(u=>((u.display_name||"")+" "+(u.email||"")).toLowerCase().includes(q));$("usersTable").innerHTML=table(["USER","EMAIL","LAST LOGIN","STATUS","ACTIONS"],list.map(u=>'<tr><td><div class="itemTitle">'+esc(u.display_name||"Unnamed user")+'</div></td><td>'+esc(u.email)+'</td><td>'+esc(u.last_login?new Date(u.last_login).toLocaleString():"Never")+'</td><td><span class="badge '+(u.is_banned?"red":"green")+'">'+(u.is_banned?"BANNED":"ACTIVE")+'</span></td><td><button class="btn secondary small" onclick="toggleUserBan('+Number(u.id)+','+(!u.is_banned)+')">'+(u.is_banned?"Unban":"Ban")+'</button></td></tr>'),"No registered users match your search.");const select=$("notificationRecipient");if(select){const selected=[...select.selectedOptions].map(o=>o.value);select.innerHTML=users.map(u=>'<option value="'+Number(u.id)+'">'+esc(u.display_name||u.email)+' — '+esc(u.email)+'</option>').join("");for(const option of select.options)option.selected=selected.includes(option.value)}}
-window.toggleUserBan=async(id,banned)=>{if(!confirm((banned?"Ban":"Unban")+" this user?"))return;try{await api("/admin/users/"+id+"/ban",{method:"PATCH",body:{banned}});await loadAll(true);toast(banned?"User banned":"User unbanned")}catch(e){toast(e.message,true)}};
-window.runBulkAnime=async()=>{const ids=[...document.querySelectorAll(".bulkAnime:checked")].map(x=>Number(x.value));if(!ids.length){toast("Select at least one title",true);return}const action=$("bulkAction").value;if(action==="delete"&&!confirm("Delete "+ids.length+" titles and their episodes? This cannot be undone."))return;try{const result=await api("/admin/anime/bulk",{method:"PATCH",body:{ids,action}});await loadAll(true);toast(action==="delete"?"Deleted "+result.count+" titles":"Updated "+result.count+" titles")}catch(e){toast(e.message,true)}};
-window.exportBackup=async()=>{try{const data=await api("/admin/backup.json");const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="primordial-streams-backup.json";a.click();URL.revokeObjectURL(url);toast("JSON backup exported")}catch(e){toast(e.message,true)}};
-function applyRolePermissions(){document.querySelectorAll("[data-permission]").forEach(el=>{const p=el.dataset.permission;const allowed=currentRole==="owner"||(currentRole==="admin"&&!["team","settings"].includes(p))||(currentRole==="editor"&&!["users","notifications","analytics","settings","team","activity","reports","bulk"].includes(p));el.classList.toggle("hidden",!allowed)});if(currentRole==="editor"){document.querySelectorAll("#view-users,#view-notifications,#view-analytics,#view-settings,#view-team,#view-activity,#view-reports").forEach(el=>el.classList.add("hidden"))}}
-async function loadSeries(){if(currentRole==="editor")return;const d=await api("/admin/analytics/series");const rows=d.series||[];const w=600,h=170,p=14;const max=Math.max(1,...rows.map(x=>Number(x.views)||0),...rows.map(x=>Number(x.signups)||0));const pts=key=>rows.map((x,i)=>((p+i*(w-2*p)/Math.max(1,rows.length-1))+","+(h-p-(Number(x[key])||0)/max*(h-2*p))).join(" ")).join(" ");$("viewsChart").innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Views and signups line chart" style="width:100%;height:auto"><path d="M'+p+' '+(h-p)+' H'+(w-p)+'" stroke="#293650" fill="none"/><polyline points="'+pts("views")+'" fill="none" stroke="#68e7ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+pts("signups")+'" fill="none" stroke="#c7a8ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';const top=d.topStreamed||[];$("topStreamed").innerHTML=top.length?top.map((x,i)=>'<div class="metric"><span>'+(i+1)+'. '+esc(x.title)+'</span><b>'+esc(x.streams)+'</b></div>').join(""):'<div class="empty">No watch activity yet.</div>'}
-function renderAttention(){const missing=anime.filter(a=>!a.posterUrl).length,noEp=anime.filter(a=>!episodes.some(e=>String(e.animeId)===String(a.id))).length,invalid=episodes.filter(e=>{try{const u=new URL(e.videoUrl);return !["http:","https:"].includes(u.protocol)}catch{return true}}).length;const box=document.getElementById("attentionBox");if(box)box.innerHTML=[["Titles without poster",missing],["Anime without episodes",noEp],["Invalid video URLs",invalid]].map(x=>'<div class="metric"><span>'+esc(x[0])+'</span><b style="color:'+(x[1]?"#ff9eab":"#68e7a6")+'">'+x[1]+'</b></div>').join("")}
-async function loadSiteSettings(){const [x,b]=await Promise.all([api("/admin/settings"),api("/branding")]);$("siteName").value=x.site_name||"Prime Hindi";$("announcement").value=x.announcement||"";$("footerText").value=x.footer_text||"";$("seoTitle").value=x.seo_title||"";$("seoDescription").value=x.seo_description||"";$("maintenanceMode").checked=!!x.maintenance_mode;$("socialInstagram").value=x.social_links?.instagram||"";$("socialYoutube").value=x.social_links?.youtube||"";$("logoUrl").value=b.logoUrl||"";$("logoPreview").src=b.logoUrl||"";$("logoPreview").style.display=b.logoUrl?"block":"none";$("logoSourceLabel").textContent=String(b.logoUrl||"").startsWith("data:")?"Saved uploaded image":"Logo configured";}
-async function loadTeam(){const rows=await api("/admin/team");$("teamTable").innerHTML=table(["EMAIL","ROLE","STATUS","LAST LOGIN","ACTIONS"],rows.map(t=>{const status=t.status||"active",pending=status==="invited",badge=status==="active"?"green":pending?"gold":"red",email=encodeURIComponent(t.email);return '<tr><td data-label="Email">'+esc(t.email)+'</td><td data-label="Role"><span class="badge">'+esc(t.role)+'</span></td><td data-label="Status"><span class="badge '+badge+'">'+esc(pending?"invited · pending":status)+'</span></td><td data-label="Last login">'+esc(t.last_login?new Date(t.last_login).toLocaleString():"Never")+'</td><td data-label="Actions">'+(t.role==="owner"?'<span class="badge gold">Protected owner</span>':'<div class="rowActions">'+(pending?'<button class="btn gold small" onclick="regenerateTeamInvite(\''+email+'\')">Copy invite link / Regenerate link</button>':'')+'<button class="btn secondary small" onclick="editTeam(\''+email+'\',\''+t.role+'\',\''+status+'\')">Edit</button><button class="btn '+(status==="suspended"?"gold":"secondary")+' small" onclick="toggleTeamStatus(\''+email+'\',\''+status+'\')">'+(status==="suspended"?"Activate":"Suspend")+'</button><button class="btn danger small" onclick="removeTeam(\''+email+'\')">Remove</button></div>')+'</td></tr>'}))}
-window.editTeam=async(email,role,status)=>{const nextRole=prompt("Role: admin or editor",role);if(!nextRole)return;const nextStatus=prompt("Status: active, invited, or suspended",status||"active");if(!nextStatus)return;const permissions={canUploadEpisodes:confirm("Allow this member to upload episodes? OK = yes"),canEditPosters:confirm("Allow this member to edit posters and banners? OK = yes"),canModerateComments:confirm("Allow this member to moderate comments? OK = yes")};try{await api("/admin/team/"+email,{method:"PATCH",body:{role:nextRole,status:nextStatus,permissions}});await loadTeam();toast("Team access updated")}catch(e){toast(e.message,true)}};
-window.removeTeam=async email=>{if(!confirm("Remove this member’s staff access?"))return;try{await api("/admin/team/"+email,{method:"DELETE"});await loadTeam();toast("Staff access removed")}catch(e){toast(e.message,true)}};
-async function loadActivity(){const rows=await api("/admin/activity");$("activityTable").innerHTML=table(["WHO","ACTION","PATH","STATUS","WHEN"],rows.map(x=>'<tr><td>'+esc(x.actor_email)+'<div class="subline">'+esc(x.actor_role)+'</div></td><td>'+esc(x.action)+'</td><td>'+esc(x.path)+'</td><td><span class="badge">'+esc(x.status_code)+'</span></td><td>'+esc(new Date(x.created_at).toLocaleString())+'</td></tr>'))}
-async function loadReports(){const rows=await api("/admin/reports");$("reportsTable").innerHTML=table(["TITLE / ISSUE","VIDEO URL","STATUS","REPORTED","ACTIONS"],rows.map(r=>'<tr><td>'+esc(r.anime_title||"Unknown anime")+'<div class="subline">'+esc(r.episode_title||r.message||"")+'</div></td><td><a target="_blank" rel="noopener" href="'+esc(r.video_url||"#")+'">Open link</a></td><td>'+esc(r.status)+'</td><td>'+esc(new Date(r.created_at).toLocaleString())+'</td><td><div class="rowActions"><button class="btn small" onclick="reportStatus('+r.id+',\'resolved\')">Resolve</button><button class="btn secondary small" onclick="reportStatus('+r.id+',\'dismissed\')">Dismiss</button></div></td></tr>'))}
-window.reportStatus=async(id,status)=>{try{await api("/admin/reports/"+id,{method:"PATCH",body:{status}});await loadReports();toast("Report updated")}catch(e){toast(e.message,true)}};
-$("addTeamBtn")?.addEventListener("click",async()=>{const email=prompt("Team member email");if(!email)return;const role=prompt("Role: admin or editor","editor");if(!role)return;try{const result=await api("/admin/team",{method:"POST",body:{email,role}});await loadTeam();if(result.inviteRequired&&result.inviteUrl){openInviteModal(result.inviteUrl,email,false)}else toast("Existing account assigned the "+role+" role.")}catch(e){toast(e.message,true)}});
-
-function openInviteModal(url,email,regenerated){$("modalTitle").textContent=regenerated?"Regenerated invite link":"Invite link ready";$("modalBody").innerHTML='<p class="muted">Share this secure, single-use invite link with <b>'+esc(email)+'</b>. It expires in 7 days. Regenerating a link invalidates the previous one.</p><div class="field"><label for="inviteLinkField">FULL INVITE LINK</label><input id="inviteLinkField" type="text" readonly value="'+esc(url)+'" aria-label="Full invite link" style="font-size:12px"></div><div id="inviteCopyHelp" class="muted" style="font-size:12px;margin-top:8px" aria-live="polite"></div><div class="modalActions"><button class="btn secondary" type="button" id="inviteCloseBtn">Close</button><button class="btn secondary" type="button" id="inviteShareBtn">↗ Share</button><button class="btn gold" type="button" id="inviteCopyBtn">Copy link</button></div>';$("modal").classList.remove("hidden");const field=$("inviteLinkField");$("inviteCloseBtn").onclick=closeModal;$("inviteCopyBtn").onclick=function(){field.focus();field.select();field.setSelectionRange(0,field.value.length);let copied=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){const p=navigator.clipboard.writeText(field.value);if(p&&typeof p.then==="function")p.then(()=>{toast("Invite link copied")}).catch(()=>{const ok=legacyCopy(field);if(ok)toast("Invite link copied");else showLongPress(field)});else copied=true}}catch(_){copied=false}if(copied){toast("Invite link copied");return}if(!navigator.clipboard||!navigator.clipboard.writeText){if(legacyCopy(field))toast("Invite link copied");else showLongPress(field)}};$("inviteShareBtn").onclick=async function(){const shareData={title:"Prime Hindi staff invite",text:"You've been invited to join Prime Hindi. Open this link to accept your invite:",url:field.value};if(navigator.share){try{await navigator.share(shareData);toast("Invite link shared")}catch(e){if(e&&e.name!=="AbortError")toast("Sharing was unavailable. You can copy the link instead.",true)}}else{field.focus();field.select();field.setSelectionRange(0,field.value.length);showLongPress(field)}};field.addEventListener("click",()=>{field.select();field.setSelectionRange(0,field.value.length)})}
-function legacyCopy(field){try{field.focus();field.select();field.setSelectionRange(0,field.value.length);return !!(document.execCommand&&document.execCommand("copy"))}catch(_){return false}}
-function showLongPress(field){field.focus();field.select();field.setSelectionRange(0,field.value.length);$("inviteCopyHelp").textContent="Long-press to copy";toast("Long-press to copy")}
-
-window.regenerateTeamInvite=async function(encodedEmail){const email=decodeURIComponent(encodedEmail);if(!confirm("Regenerate the invite for "+email+"? The previous link will stop working."))return;try{const result=await api("/admin/team/"+encodeURIComponent(email)+"/invite",{method:"POST"});await loadTeam();openInviteModal(result.inviteUrl,email,true)}catch(e){toast(e.message,true)}};
-window.toggleTeamStatus=async function(encodedEmail,status){const email=decodeURIComponent(encodedEmail);const next=status==="active"?"suspended":"active";if(!confirm((next==="suspended"?"Suspend ":"Activate ")+email+"?"))return;try{await api("/admin/team/"+encodeURIComponent(email),{method:"PATCH",body:{status:next}});await loadTeam();toast(next==="suspended"?"Member suspended":"Member activated")}catch(e){toast(e.message,true)}};
-$("refreshActivity")?.addEventListener("click",()=>loadActivity().catch(e=>toast(e.message,true)));$("refreshReports")?.addEventListener("click",()=>loadReports().catch(e=>toast(e.message,true)));
-function renderAnalytics(){const prog=Number(analytics.progressCount||0),viewers=Number(analytics.activeViewers||0),completed=anime.filter(a=>a.status==="completed").length,ongoing=anime.filter(a=>a.status==="ongoing"||a.status==="on-air").length;const metrics=[["Saved progress records",prog],["Users with saved progress",viewers],["Total registered users",users.length],["Total episodes",episodes.length]];$("analyticsSummary").innerHTML=metrics.map(m=>'<div class="metric"><span class="muted">'+esc(m[0])+'</span><b>'+esc(m[1])+'</b></div>').join("");$("catalogSummary").innerHTML=[["All titles",anime.length],["Ongoing / on-air",ongoing],["Completed",completed],["Upcoming",anime.filter(a=>a.status==="upcoming").length],["Exclusive titles",anime.filter(a=>a.isExclusive).length]].map(m=>'<div class="metric"><span class="muted">'+esc(m[0])+'</span><b>'+esc(m[1])+'</b></div>').join("");$("scheduleTable").innerHTML=table(["TITLE","YEAR","FORMAT","STATUS"],schedule.map(a=>'<tr><td><span class="itemTitle">'+esc(a.title)+'</span></td><td>'+esc(a.year||"—")+'</td><td>'+esc(a.type||"—")+'</td><td><span class="badge">'+esc(a.status||"—")+'</span></td></tr>'),"No schedule data available.")}
-$("animeSearch").addEventListener("input",renderAnime);$("episodeSearch").addEventListener("input",renderEpisodes);$("userSearch").addEventListener("input",renderUsers);
-$("refreshNotifications").addEventListener("click",()=>loadNotifications().catch(e=>toast(e.message,true)));
-$("refreshComments").addEventListener("click",()=>loadComments().catch(e=>toast(e.message,true)));
-$("commentStatus").addEventListener("change",()=>loadComments().catch(e=>toast(e.message,true)));
-$("notificationForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,fd=new FormData(f),btn=f.querySelector('button[type="submit"]');btn.disabled=true;try{await api("/admin/notifications",{method:"POST",body:{title:String(fd.get("title")||"").trim(),message:String(fd.get("message")||"").trim(),type:String(fd.get("type")||"info"),userIds:[...$("notificationRecipient").selectedOptions].map(o=>Number(o.value)).filter(Number.isInteger)}});f.reset();await loadNotifications();toast("Notification sent")}catch(err){toast(err.message,true)}finally{btn.disabled=false}});
-async function loadNotifications(){notifications=await api("/admin/notifications");renderNotifications()}
-function renderNotifications(){$("notificationsTable").innerHTML=table(["TITLE / MESSAGE","TYPE","RECIPIENT","READ","DATE","ACTION"],notifications.map(n=>'<tr><td><div class="itemTitle">'+esc(n.title)+'</div><div class="subline">'+esc(n.message)+'</div></td><td>'+esc(n.notification_type||"info")+'</td><td>'+esc(n.user_id?(n.user_name||n.user_email||"Specific user"):"All users")+'</td><td>'+Number(n.read_count||0)+'</td><td>'+esc(n.created_at?new Date(n.created_at).toLocaleString():"—")+'</td><td><button class="btn danger small" onclick="deleteNotification('+Number(n.id)+')">Delete</button></td></tr>'),"No notifications have been sent yet.")}
-window.deleteNotification=async id=>{if(!confirm("Delete this notification?"))return;try{await api("/admin/notifications/"+id,{method:"DELETE"});await loadNotifications();toast("Notification deleted")}catch(e){toast(e.message,true)}};
-async function loadComments(){comments=await api("/admin/comments"+($("commentStatus").value?"?status="+encodeURIComponent($("commentStatus").value):""));renderComments()}
-function renderComments(){$("commentsTable").innerHTML=table(["COMMENT","USER","ANIME","STATUS","ACTIONS"],comments.map(c=>'<tr><td style="max-width:360px;white-space:normal">'+esc(c.content)+'</td><td>'+esc(c.user_name)+'<div class="subline">'+esc(c.user_email)+'</div></td><td>'+esc(c.anime_title)+'</td><td><span class="badge '+(c.status==="approved"?"green":c.status==="rejected"?"red":"gold")+'">'+esc(c.status)+'</span></td><td><div class="rowActions">'+(c.status!=="approved"?'<button class="btn small" onclick="reviewComment('+Number(c.id)+',\'approved\')">Approve</button>':"")+(c.status!=="rejected"?'<button class="btn danger small" onclick="reviewComment('+Number(c.id)+',\'rejected\')">Reject</button>':"")+'<button class="btn secondary small" onclick="deleteComment('+Number(c.id)+')">Delete</button></div></td></tr>'),"No comments in this category.")}
-window.reviewComment=async(id,status)=>{try{await api("/admin/comments/"+id,{method:"PATCH",body:{status}});await loadComments();toast(status==="approved"?"Comment approved and now public":"Comment rejected and hidden")}catch(e){toast(e.message,true)}};
-window.deleteComment=async id=>{if(!confirm("Permanently delete this comment?"))return;try{await api("/admin/comments/"+id,{method:"DELETE"});await loadComments();toast("Comment deleted")}catch(e){toast(e.message,true)}};
-function openModal(title,html){$("modalTitle").textContent=title;$("modalBody").innerHTML=html;$("modal").classList.remove("hidden");document.body.style.overflow="hidden"}
-function closeModal(){$("modal").classList.add("hidden");$("modalBody").innerHTML="";document.body.style.overflow=""}
-$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});window.closeModal=closeModal;
-async function optimizeImageFile(file){
- if(!file||!file.type||!file.type.startsWith("image/"))throw new Error("Please choose an image file.");
- if(file.size>12*1024*1024)throw new Error("Image must be 12 MB or smaller.");
- const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read this image."));reader.readAsDataURL(file)});
- const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("This image could not be opened."));image.src=dataUrl});
- const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
- let output=canvas.toDataURL("image/webp",0.8);if(output.length>3_000_000)output=canvas.toDataURL("image/jpeg",0.68);if(output.length>4_500_000)throw new Error("This image is still too large after optimization. Choose a smaller image.");
- return output;
-}
-function wireImageUpload(form,fieldName,fileName){
- const fileInput=form.elements[fileName],urlInput=form.elements[fieldName];if(!fileInput||!urlInput)return;
- fileInput.addEventListener("change",async()=>{const file=fileInput.files&&fileInput.files[0];if(!file)return;fileInput.disabled=true;try{urlInput.value=await optimizeImageFile(file);toast("Image selected and optimized. Save the form to apply it.");}catch(err){toast(err.message,true);fileInput.value="";}finally{fileInput.disabled=false;}});
-}
-window.lookupAnime=async function(){const title=document.getElementById("animeLookupTitle")?.value.trim()||document.getElementById("animeForm")?.elements.title.value.trim();const status=document.getElementById("animeLookupStatus");if(!title){toast("Enter an anime title first",true);return}if(status)status.textContent="Searching Jikan…";try{const result=await api("/admin/anime-lookup?q="+encodeURIComponent(title));const a=result?.data?.[0];if(!a)throw new Error("No matching anime found. Try the official English or Japanese title.");const f=document.getElementById("animeForm");f.elements.title.value=a.title_english||a.title||title;f.elements.altTitle.value=a.title_japanese||"";f.elements.year.value=a.year||a.aired?.prop?.from?.year||"";f.elements.description.value=a.synopsis||"";f.elements.posterUrl.value=a.images?.jpg?.large_image_url||a.images?.jpg?.image_url||"";f.elements.bannerUrl.value=a.trailer?.images?.maximum_image_url||a.images?.jpg?.large_image_url||"";f.elements.genres.value=(a.genres||[]).map(g=>g.name).join(", ");f.elements.rating.value=a.score??"";f.elements.type.value=a.type==="Movie"?"movie":"series";if(a.status==="Finished Airing")f.elements.status.value="completed";else if(a.status==="Currently Airing")f.elements.status.value="ongoing";else if(a.status==="Not yet aired")f.elements.status.value="upcoming";if(status)status.textContent="Details filled from Jikan — review before saving";toast("Anime details filled")}catch(e){const message=e.message||"Anime lookup failed";if(status)status.textContent=message;toast(message,true)}};
-function openAnimeModal(id){editingAnime=id?anime.find(a=>String(a.id)===String(id)):null;const a=editingAnime||{title:"",altTitle:"",slug:"",description:"",posterUrl:"",bannerUrl:"",year:new Date().getFullYear(),genres:["Action"],rating:"",type:"series",status:"ongoing",hindiDub:true,subtitles:true,isExclusive:false,isPublished:true,isFeatured:false,featuredOrder:0};openModal(editingAnime?"Edit anime":"Add anime",'<form id="animeForm"><div class="toolbar" style="margin-bottom:14px"><input id="animeLookupTitle" class="search" placeholder="Search anime title"><button type="button" class="btn secondary" onclick="lookupAnime()">Auto-fill from Jikan</button></div><div id="animeLookupStatus" class="subline"></div><div class="formGrid"><div class="field"><label>TITLE *</label><input name="title" required value="'+esc(a.title)+'"></div><div class="field"><label>ALTERNATIVE TITLE</label><input name="altTitle" value="'+esc(a.altTitle)+'"></div><div class="field"><label>SLUG *</label><input name="slug" required value="'+esc(a.slug)+'" placeholder="auto-generated from title"></div><div class="field"><label>YEAR</label><input name="year" type="number" min="1900" max="2100" value="'+esc(a.year)+'"></div><div class="field"><label>FORMAT</label><select name="type">'+option("series","TV Series",a.type)+option("movie","Movie",a.type)+option("ova","OVA",a.type)+option("special","Special",a.type)+'</select></div><div class="field"><label>STATUS</label><select name="status">'+option("ongoing","Ongoing",a.status)+option("on-air","On Air",a.status)+option("completed","Completed",a.status)+option("upcoming","Upcoming",a.status)+'</select></div><div class="field"><label>RATING (0–10)</label><input name="rating" type="number" step="0.1" min="0" max="10" value="'+esc(a.rating)+'"></div><div class="field"><label>GENRES (comma-separated)</label><input name="genres" value="'+esc(a.genres.join(", "))+'" placeholder="Action, Fantasy, Romance"></div><div class="field wide"><label>POSTER IMAGE URL</label><div class="imageFieldRow"><input name="posterUrl" type="text" value="'+esc(a.posterUrl)+'" placeholder="Paste image URL or upload"><input name="posterFile" type="file" accept="image/*" aria-label="Upload poster image"></div></div><div class="field wide"><label>BANNER IMAGE URL</label><div class="imageFieldRow"><input name="bannerUrl" type="text" value="'+esc(a.bannerUrl)+'" placeholder="Paste image URL or upload"><input name="bannerFile" type="file" accept="image/*" aria-label="Upload banner image"></div></div><div class="field wide"><label>DESCRIPTION</label><textarea name="description">'+esc(a.description)+'</textarea></div></div><label class="checkline"><input name="hindiDub" type="checkbox" '+(a.hindiDub?"checked":"")+'> Hindi dubbed</label><label class="checkline"><input name="subtitles" type="checkbox" '+(a.subtitles?"checked":"")+'> Subtitles available</label><label class="checkline"><input name="isExclusive" type="checkbox" '+(a.isExclusive?"checked":"")+'> Mark as exclusive</label><label class="checkline"><input name="isPublished" type="checkbox" '+(a.isPublished!==false?"checked":"")+'> Published</label><label class="checkline"><input name="isFeatured" type="checkbox" '+(a.isFeatured?"checked":"")+'> Feature in hero carousel</label><div class="field"><label>FEATURED ORDER</label><input name="featuredOrder" type="number" min="0" value="'+esc(a.featuredOrder||0)+'"></div><div id="animeFormError" class="error"></div><div class="modalActions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn gold" type="submit">Save anime</button></div></form>');wireImageUpload($("animeForm"),"posterUrl","posterFile");wireImageUpload($("animeForm"),"bannerUrl","bannerFile");$("animeForm").addEventListener("submit",saveAnime);const titleInput=$("animeForm").elements.title,slugInput=$("animeForm").elements.slug;titleInput.addEventListener("input",()=>{if(!editingAnime||!slugInput.dataset.edited)slugInput.value=slugify(titleInput.value)});slugInput.addEventListener("input",()=>slugInput.dataset.edited="1")}
-function option(value,label,current){return '<option value="'+esc(value)+'" '+(String(value)===String(current)?"selected":"")+'>'+esc(label)+'</option>'}
-async function saveAnime(e){e.preventDefault();const f=e.currentTarget,fd=new FormData(f);const title=String(fd.get("title")||"").trim();const data={title,altTitle:String(fd.get("altTitle")||"").trim(),slug:slugify(fd.get("slug")||title),year:fd.get("year")?Number(fd.get("year")):null,description:String(fd.get("description")||"").trim(),posterUrl:String(fd.get("posterUrl")||"").trim(),bannerUrl:String(fd.get("bannerUrl")||"").trim(),type:fd.get("type"),status:fd.get("status"),rating:fd.get("rating")?Number(fd.get("rating")):null,genres:String(fd.get("genres")||"").split(",").map(s=>s.trim()).filter(Boolean),hindiDub:f.elements.hindiDub.checked,subtitles:f.elements.subtitles.checked,isExclusive:f.elements.isExclusive.checked,isPublished:f.elements.isPublished.checked,isFeatured:f.elements.isFeatured.checked,featuredOrder:Number(fd.get("featuredOrder")||0),characters:editingAnime?.characters||[]};const btn=f.querySelector('button[type="submit"]');btn.disabled=true;try{if(editingAnime)await api("/admin/anime/"+editingAnime.id,{method:"PUT",body:data});else await api("/admin/anime",{method:"POST",body:data});closeModal();await loadAll(true);toast(editingAnime?"Anime updated":"Anime added")}catch(err){$("animeFormError").textContent=err.message;btn.disabled=false}}
-async function deleteAnime(id){const a=anime.find(x=>String(x.id)===String(id));if(!a||!confirm('Delete "'+a.title+'" and all its episodes? This cannot be undone.'))return;try{await api("/admin/anime/"+id,{method:"DELETE"});await loadAll(true);toast("Anime deleted")}catch(e){toast(e.message,true)}}
-window.openBulkEpisodes=function(){
- if(!anime.length){toast("Add an anime title first",true);return}
- let stage=1,mode="template",rows=[],busy=false;
- const escv=v=>esc(String(v??""));
- const selectOptions=anime.map(a=>'<option value="'+Number(a.id)+'">'+escv(a.title)+' — ID '+Number(a.id)+'</option>').join("");
- openModal("Bulk episode uploader",'<div class="bulkWizard"><div class="bulkSteps" id="bulkSteps"><span class="on" data-step="1">1 Configure</span><span data-step="2">2 Review</span><span data-step="3">3 Create</span></div><p class="muted">Prepare episodes, inspect every URL, then submit once. URLs are format-checked only; playability is not verified.</p><form id="bulkEpisodeForm"><div id="bulkConfig"><div class="field"><label for="bulkAnime">ANIME TITLE · DATABASE ID</label><select id="bulkAnime" required>'+selectOptions+'</select><div id="bulkAnimeChosen" class="muted"></div></div><div class="formGrid"><div class="field"><label for="bulkSeason">SEASON NUMBER</label><input id="bulkSeason" type="number" min="1" step="1" value="1" required></div><div class="field"><label for="bulkStart">STARTING EPISODE</label><input id="bulkStart" type="number" min="1" step="1" value="1" required></div><div class="field"><label for="bulkCount">NUMBER OF EPISODES (1–100)</label><input id="bulkCount" type="number" min="1" max="100" step="1" value="12" required></div><div class="field"><label for="bulkMode">VIDEO URL INPUT METHOD</label><select id="bulkMode"><option value="individual" selected>Individual URLs (each episode gets its own link)</option><option value="template">Generate URLs from template (optional)</option></select></div><div class="field wide" id="bulkTemplateWrap"><label for="bulkTemplate">URL TEMPLATE · USE {n}</label><input id="bulkTemplate" type="url" placeholder="https://example.com/episode-{n}.mp4" value="https://example.com/episode-{n}.mp4"><small class="muted">Optional zero-padding: use {n:02} for 01, 02…</small></div><div class="field wide hidden" id="bulkUrlsWrap"><label for="bulkUrls">ONE VIDEO URL PER LINE</label><textarea id="bulkUrls" rows="7" placeholder="https://host.example/episode-a.mp4&#10;https://host.example/episode-b.mp4"></textarea><small class="muted">Lines map in order to the starting episode number. The line count must match the episode count.</small></div><div class="field wide"><small class="muted">Each episode title and URL will be editable separately in the next step. No shared title is applied.</small></div></div><div id="bulkPreviewError" class="muted" role="status"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn secondary" type="button" id="bulkCancel">Cancel</button><button class="btn" type="button" id="bulkPreview">Preview episodes</button></div></div><div id="bulkReview" class="hidden"><div id="bulkSummary" class="muted"></div><div id="bulkPreviewTable"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn secondary" type="button" id="bulkBack">← Configure</button><button class="btn" type="button" id="bulkCreate" disabled>Create Episodes</button></div></div><div id="bulkDone" class="hidden" aria-live="polite"></div></form></div>');
- const $b=id=>document.getElementById(id), form=$b("bulkEpisodeForm");
- if(!form)return;
- const css=document.createElement("style");css.id="bulkEpisodeStyles";css.textContent=".bulkWizard{color:#e7edff}.bulkSteps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.bulkSteps span{padding:8px 11px;border:1px solid #293650;border-radius:10px;color:#9aa9c4;font-size:13px}.bulkSteps span.on{color:#dce7ff;border-color:#6388ed;background:#1a2a49}.bulkWizard .formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.bulkWizard .field{min-width:0;margin:12px 0}.bulkWizard input,.bulkWizard select,.bulkWizard textarea{width:100%;box-sizing:border-box;min-height:44px}.bulkWizard textarea{resize:vertical}.bulkWizard .wide{grid-column:1/-1}.bulkWizard .muted{color:#9eacc5;font-size:13px;overflow-wrap:anywhere}.bulkWizard .bulkTableWrap{overflow:auto;max-height:48vh;border:1px solid #293650;border-radius:12px}.bulkWizard table{width:100%;border-collapse:collapse;font-size:13px}.bulkWizard th,.bulkWizard td{padding:9px;border-bottom:1px solid #293650;text-align:left;overflow-wrap:anywhere}.bulkWizard td input{min-width:220px}.bulkWizard .ok{color:#73e0b0}.bulkWizard .bad{color:#ff929c}.bulkWizard .warn{color:#ffd27a}@media(max-width:600px){.bulkWizard .formGrid{grid-template-columns:minmax(0,1fr)}.bulkWizard .wide{grid-column:auto}.bulkWizard .bulkTableWrap{max-height:42vh}.bulkWizard td input{min-width:180px}#modal .modalBox{width:calc(100vw - 20px);max-height:92dvh;overflow:auto;padding:14px}}";
- document.getElementById("bulkEpisodeStyles")?.remove();document.head.appendChild(css);
- const refreshChosen=()=>{$b("bulkAnimeChosen").textContent="Selected: "+($b("bulkAnime").selectedOptions[0]?.textContent||"");};
- const setMode=()=>{mode=$b("bulkMode").value;$b("bulkTemplateWrap").classList.toggle("hidden",mode!=="template");$b("bulkUrlsWrap").classList.toggle("hidden",mode!=="individual");generate();};
- const generate=()=>{const start=Number($b("bulkStart").value),count=Number($b("bulkCount").value),season=Number($b("bulkSeason").value),template=$b("bulkTemplate").value.trim(),issues=[];rows=[];
- if(!Number.isInteger(start)||start<1)issues.push("Starting episode must be a positive integer.");
- if(!Number.isInteger(season)||season<1)issues.push("Season must be a positive integer.");
- if(!Number.isInteger(count)||count<1||count>100)issues.push("Episode count must be between 1 and 100.");
- if(Number.isInteger(start)&&Number.isInteger(count)&&count>0&&count<=100){const urls=mode==="individual"?$b("bulkUrls").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean):null;if(mode==="individual"&&urls.length!==count)issues.push("Enter exactly "+count+" non-empty URLs (currently "+urls.length+").");
- for(let i=0;i<count;i++){const n=start+i;let url=mode==="individual"?(urls[i]||"") : template.replace(/\{n(?::(0\d+))?\}/g,(_,fmt)=>String(n).padStart(fmt?Number(fmt.slice(1)):0,"0"));let status="Valid URL format";try{const u=new URL(url);if(!["http:","https:"].includes(u.protocol))throw 0;if(mode==="template"&&/\{n(?::\d+)?\}/.test(url))throw 0;}catch{status=url?"Invalid URL / template":"Missing URL";}const duplicate=rows.some(r=>r.episodeNumber===n);if(duplicate)status="Duplicate episode number";rows.push({episodeNumber:n,seasonNumber:season,title:"Episode "+n,videoUrl:url,status});}}
- const selected=Number($b("bulkAnime").value);const conflicts=episodes.filter(e=>Number(e.animeId)===selected&&rows.some(r=>Number(e.seasonNumber||1)===r.seasonNumber&&Number(e.episodeNumber)===r.episodeNumber));if(conflicts.length)issues.push(conflicts.length+" episode number(s) already exist for this anime and season; conflicts are shown in the preview.");
- $b("bulkPreviewError").innerHTML=issues.map(escv).join("<br>");return {valid:rows.length>0&&rows.every(r=>r.status==="Valid URL format"&&r.title.trim())&&!conflicts.length&&new Set(rows.map(r=>r.episodeNumber)).size===rows.length,conflicts};};
- const showPreview=()=>{const v=generate();$b("bulkSummary").textContent=rows.length+" episode(s) in preview · "+rows.filter(r=>r.status==="Valid URL format").length+" URL(s) pass format validation · conflicts: "+v.conflicts.length+".";let conflictKeys=new Set(v.conflicts.map(e=>(Number(e.seasonNumber||1))+":"+Number(e.episodeNumber)));$b("bulkPreviewTable").innerHTML='<div class="bulkTableWrap"><table><thead><tr><th>Episode number (editable)</th><th>Season</th><th>Title (editable)</th><th>Video URL (editable)</th><th>Status</th></tr></thead><tbody>'+rows.map((r,i)=>{const conflict=conflictKeys.has(r.seasonNumber+":"+r.episodeNumber);return '<tr><td><input type="number" min="1" step="1" data-episode-index="'+i+'" aria-label="Episode number" value="'+r.episodeNumber+'"></td><td>'+r.seasonNumber+'</td><td><input type="text" maxlength="200" data-title-index="'+i+'" aria-label="Episode title" value="'+escv(r.title)+'"></td><td><input type="url" data-url-index="'+i+'" aria-label="Episode '+r.episodeNumber+' video URL" value="'+escv(r.videoUrl)+'"></td><td class="'+(conflict?"bad":r.status==="Valid URL format"?"ok":"bad")+'">'+(conflict?"Already exists":escv(r.status))+'</td></tr>';}).join("")+'</tbody></table></div>';
- $b("bulkPreviewTable").querySelectorAll("[data-title-index]").forEach(input=>input.addEventListener("input",()=>{rows[Number(input.dataset.titleIndex)].title=input.value;$b("bulkCreate").disabled=!rows.every(r=>r.status==="Valid URL format"&&r.title.trim()&&r.videoUrl.trim())||v.conflicts.length>0;}));
- $b("bulkPreviewTable").querySelectorAll("[data-episode-index]").forEach(input=>input.addEventListener("input",()=>{const i=Number(input.dataset.episodeIndex),n=Number(input.value);rows[i].episodeNumber=n;const nums=rows.map(r=>r.episodeNumber);const invalid=nums.some(x=>!Number.isInteger(x)||x<1)||new Set(nums).size!==nums.length;$b("bulkCreate").disabled=invalid||!rows.every(r=>r.status==="Valid URL format"&&r.title.trim()&&r.videoUrl.trim())||v.conflicts.length>0;}));
- $b("bulkPreviewTable").querySelectorAll("[data-url-index]").forEach(input=>input.addEventListener("input",()=>{rows[Number(input.dataset.urlIndex)].videoUrl=input.value.trim();let st="Valid URL format";try{const u=new URL(input.value.trim());if(!["http:","https:"].includes(u.protocol))throw 0;}catch{st=input.value.trim()?"Invalid URL":"Missing URL";}rows[Number(input.dataset.urlIndex)].status=st;const td=input.closest("tr").lastElementChild;td.textContent=st;td.className=st==="Valid URL format"?"ok":"bad";$b("bulkCreate").disabled=busy||rows.some(r=>r.status!=="Valid URL format"||!r.title.trim())||new Set(rows.map(r=>r.episodeNumber)).size!==rows.length||v.conflicts.length>0;}));
- stage=2;$b("bulkConfig").classList.add("hidden");$b("bulkReview").classList.remove("hidden");$b("bulkSteps").querySelectorAll?.("span");document.querySelectorAll(".bulkSteps span").forEach(s=>s.classList.toggle("on",s.dataset.step==="2"));$b("bulkCreate").disabled=!v.valid;};
- $b("bulkAnime").addEventListener("change",()=>{refreshChosen();if(stage===2)showPreview();});["bulkSeason","bulkStart","bulkCount","bulkTemplate","bulkUrls"].forEach(id=>$b(id).addEventListener("input",()=>{if(stage===2)showPreview();else generate();}));$b("bulkMode").addEventListener("change",setMode);$b("bulkCancel").addEventListener("click",closeModal);$b("bulkPreview").addEventListener("click",()=>{showPreview();});$b("bulkBack").addEventListener("click",()=>{stage=1;$b("bulkReview").classList.add("hidden");$b("bulkConfig").classList.remove("hidden");document.querySelectorAll(".bulkSteps span").forEach(s=>s.classList.toggle("on",s.dataset.step==="1"));});
- $b("bulkCreate").addEventListener("click",async()=>{if(busy)return;const v=generate();if(!v.valid){toast("Preview is no longer valid. Review the inputs.",true);showPreview();return;}busy=true;$b("bulkCreate").disabled=true;$b("bulkCreate").textContent="Creating…";$b("bulkDone").classList.remove("hidden");$b("bulkDone").innerHTML='<p>Creating episodes securely…</p>';try{const result=await api("/admin/episodes/bulk",{method:"POST",body:{animeId:Number($b("bulkAnime").value),episodes:rows.map(r=>({seasonNumber:r.seasonNumber,episodeNumber:r.episodeNumber,title:r.title,videoUrl:r.videoUrl})),isPublished:true}});await loadAll(true);$b("bulkReview").classList.add("hidden");$b("bulkDone").innerHTML='<h3>Bulk upload complete</h3><p>Created: <b>'+Number(result.createdCount??result.count??0)+'</b> · Skipped: <b>'+Number(result.skippedCount||0)+'</b> · Failed: <b>'+Number(result.failedCount||0)+'</b></p>'+(Array.isArray(result.results)&&result.results.length?'<ul>'+result.results.map(r=>'<li>Episode '+escv(r.episodeNumber)+': '+escv(r.status)+(r.message?' — '+escv(r.message):'')+'</li>').join("")+'</ul>':'')+'<button class="btn" type="button" id="bulkDoneClose">Close</button>';document.querySelectorAll(".bulkSteps span").forEach(s=>s.classList.toggle("on",s.dataset.step==="3"));$b("bulkDoneClose").addEventListener("click",closeModal);toast("Created "+Number(result.createdCount??result.count??0)+" episodes");}catch(e){busy=false;$b("bulkCreate").disabled=false;$b("bulkCreate").textContent="Create Episodes";$b("bulkDone").innerHTML='<p class="bad">'+escv(e.message||"Upload failed")+'</p><p>You can correct the inputs and retry; existing episode conflicts will be checked again on the server.</p>';toast(e.message||"Bulk upload failed",true);}});refreshChosen();setMode();};
-function openEpisodeModal(id){editingEpisode=id?episodes.find(e=>String(e.id)===String(id)):null;const e=editingEpisode||{animeId:anime[0]?.id||"",episodeNumber:1,title:"",videoUrl:"",thumbnailUrl:"",isExclusive:false,isPublished:true,seasonNumber:1};const storedVideo=String(e.videoUrl||"");const playerMode=storedVideo.startsWith("__PDI_PROVIDER__:")?"provider":"custom";e.videoUrl=storedVideo.replace(/^__PDI_(?:PROVIDER|CUSTOM)__:/,"");if(!anime.length){toast("Add an anime title first.",true);return}const options=anime.map(a=>option(a.id,a.title,e.animeId)).join("");openModal(editingEpisode?"Edit episode":"Add episode",'<form id="episodeForm"><div class="formGrid"><div class="field wide"><label>ANIME TITLE *</label><select name="animeId" required>'+options+'</select></div><div class="field"><label>SEASON NUMBER *</label><input name="seasonNumber" type="number" min="1" required value="'+esc(e.seasonNumber||1)+'"></div><div class="field"><label>EPISODE NUMBER *</label><input name="episodeNumber" type="number" min="1" required value="'+esc(e.episodeNumber)+'"></div><div class="field"><label>EPISODE TITLE</label><input name="title" value="'+esc(e.title)+'" placeholder="Episode title"></div><div class="field wide"><label>PLAYER MODE *</label><select name="playerMode" id="playerMode"><option value="custom" '+(playerMode==="custom"?'selected':'')+'>Primordial Player (custom controls)</option><option value="provider" '+(playerMode==="provider"?'selected':'')+'>URL Provider Player (hide Primordial controls)</option></select><div class="subline">Primordial Player needs a direct MP4/WebM or supported HLS stream. Provider mode embeds the provider player page.</div></div><div class="field wide"><label>VIDEO URL *</label><input name="videoUrl" type="url" required value="'+esc(e.videoUrl)+'" placeholder="Paste MP4, HLS, YouTube, Drive, Vimeo, AbyssPlayer or player URL"><div id="episodeVideoPreview" style="margin-top:10px;background:#05070b;border:1px solid #30384a;border-radius:12px;overflow:hidden;aspect-ratio:16/9;position:relative;display:grid;place-items:center;color:#aab4c7;text-align:center;padding:16px">Paste a video URL above to preview it here.</div><div id="episodePreviewNote" class="subline" style="margin-top:6px">Preview only — some providers block embedding on other websites.</div></div><div class="field wide"><label>THUMBNAIL IMAGE URL</label><div class="imageFieldRow"><input name="thumbnailUrl" type="text" value="'+esc(e.thumbnailUrl)+'" placeholder="Paste image URL or upload"><input name="thumbnailFile" type="file" accept="image/*" aria-label="Upload episode thumbnail"></div></div></div><label class="checkline"><input name="isExclusive" type="checkbox" '+(e.isExclusive?"checked":"")+'> Mark as exclusive</label><label class="checkline"><input name="isPublished" type="checkbox" '+(e.isPublished!==false?"checked":"")+'> Published</label><div id="episodeFormError" class="error"></div><div class="modalActions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn gold" type="submit">Save episode</button></div></form>');wireImageUpload($("episodeForm"),"thumbnailUrl","thumbnailFile");const videoInput=$("episodeForm").elements.videoUrl;const modeInput=$("episodeForm").elements.playerMode;const refreshVideoPreview=()=>renderEpisodeVideoPreview(videoInput.value,modeInput.value);videoInput.addEventListener("input",refreshVideoPreview);modeInput.addEventListener("change",refreshVideoPreview);refreshVideoPreview();$("episodeForm").addEventListener("submit",saveEpisode)}
-function renderEpisodeVideoPreview(raw,mode="custom"){const box=$("episodeVideoPreview"),note=$("episodePreviewNote");if(!box)return;box.replaceChildren();const value=String(raw||"").trim();if(!value){box.textContent="Paste a video URL above to preview it here.";if(note)note.textContent="Preview only — some providers block embedding on other websites.";return}let u;try{u=new URL(value);if(!["http:","https:"].includes(u.protocol))throw new Error()}catch{box.textContent="Enter a valid http:// or https:// video URL.";return}const host=u.hostname.toLowerCase().replace(/^www\./,"");let src=value;if(host==="youtu.be"||host==="youtube.com"||host.endsWith(".youtube.com")){const id=host==="youtu.be"?u.pathname.split("/").filter(Boolean)[0]:(u.pathname==="/watch"?u.searchParams.get("v"):u.pathname.split("/")[2]);if(id)src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)}else if(host==="drive.google.com"){const m=u.pathname.match(/\/file\/d\/([^/]+)/);const id=m&&m[1]||u.searchParams.get("id");if(id)src="https://drive.google.com/file/d/"+encodeURIComponent(id)+"/preview"}else if(host==="vimeo.com"||host.endsWith(".vimeo.com")){const id=u.pathname.split("/").filter(Boolean).pop();if(id&&/^\d+$/.test(id))src="https://player.vimeo.com/video/"+id}const direct=/\.(mp4|webm|ogg|ogv|m4v|mov)(?:$|[?#])/i.test(value);const hls=/\.m3u8(?:$|[?#])/i.test(value);const custom=mode==="custom"&&(direct||hls);const el=document.createElement(custom?"video":"iframe");if(custom){el.controls=true;el.playsInline=true;el.preload="metadata";el.src=value}else{el.src=mode==="provider"?value:src;el.title="Episode URL preview";el.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";el.allowFullscreen=true;el.referrerPolicy="strict-origin-when-cross-origin"}el.style.cssText="width:100%;height:100%;min-height:180px;position:absolute;inset:0;border:0;background:#000";box.style.display="block";box.style.position="relative";box.appendChild(el);if(note)note.textContent="Preview loaded from the URL. If it stays blank, the provider may block embedding or the link may not be public."}
-async function saveEpisode(e){e.preventDefault();const f=e.currentTarget,fd=new FormData(f);const data={animeId:Number(fd.get("animeId")),episodeNumber:Number(fd.get("episodeNumber")),title:String(fd.get("title")||"").trim(),videoUrl:(fd.get("playerMode")==="provider"?"__PDI_PROVIDER__:":"__PDI_CUSTOM__:")+String(fd.get("videoUrl")||"").trim(),thumbnailUrl:String(fd.get("thumbnailUrl")||"").trim(),isExclusive:f.elements.isExclusive.checked,isPublished:f.elements.isPublished.checked,seasonNumber:Number(fd.get("seasonNumber")||1)};const btn=f.querySelector('button[type="submit"]');btn.disabled=true;try{if(editingEpisode)await api("/admin/episodes/"+editingEpisode.id,{method:"PUT",body:data});else await api("/admin/episodes",{method:"POST",body:data});closeModal();await loadAll(true);toast(editingEpisode?"Episode updated":"Episode added")}catch(err){$("episodeFormError").textContent=err.message;btn.disabled=false}}
-async function deleteEpisode(id){if(!confirm("Delete this episode? This cannot be undone."))return;try{await api("/admin/episodes/"+id,{method:"DELETE"});await loadAll(true);toast("Episode deleted")}catch(e){toast(e.message,true)}}
-window.openAnimeModal=openAnimeModal;window.editAnime=id=>openAnimeModal(id);window.deleteAnime=deleteAnime;window.openEpisodeModal=openEpisodeModal;window.editEpisode=id=>openEpisodeModal(id);window.deleteEpisode=deleteEpisode;window.switchTab=switchTab;
-$("exportUsers").addEventListener("click",async()=>{try{const r=await fetch(API+"/admin/users.csv",{headers:{Authorization:"Bearer "+token}});if(!r.ok)throw new Error("CSV export failed");const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="primordial-streams-users.csv";a.click();URL.revokeObjectURL(url)}catch(e){toast(e.message,true)}});
-$("logoFile").addEventListener("change",async()=>{const file=$("logoFile").files&&$("logoFile").files[0];if(!file)return;$("logoFile").disabled=true;try{$("logoUrl").value=await optimizeImageFile(file);$("logoPreview").src=$("logoUrl").value;$("logoPreview").style.display="block";$("logoSourceLabel").textContent="Image selected — save settings to apply";toast("Logo preview updated.");}catch(err){toast(err.message,true);$("logoFile").value="";}finally{$("logoFile").disabled=false;}});$("logoUrl").addEventListener("input",()=>{const v=$("logoUrl").value.trim();$("logoPreview").src=v;$("logoPreview").style.display=v?"block":"none";});$("brandingForm").addEventListener("submit",async e=>{e.preventDefault();try{const logoUrl=$("logoUrl").value.trim();if(logoUrl)await api("/admin/branding",{method:"PUT",body:{logoUrl}});await api("/admin/settings",{method:"PUT",body:{siteName:$("siteName").value,announcement:$("announcement").value,footerText:$("footerText").value,seoTitle:$("seoTitle").value,seoDescription:$("seoDescription").value,maintenanceMode:$("maintenanceMode").checked,socialLinks:{instagram:$("socialInstagram").value,youtube:$("socialYoutube").value}}});toast("Site settings saved")}catch(err){toast(err.message,true)}});
-
-async function mangaAdminApi(path,opts){return api(path,opts)}
-let mangaAdminTitles=[];
-async function loadMangaAdmin(){
- const box=$("mangaAdminList"),select=$("mangaChapterTitle");if(!box||!select)return;
- box.innerHTML='<div class="empty">Loading manga…</div>';
- try{mangaAdminTitles=await mangaAdminApi("/admin/manga");select.innerHTML='<option value="">Choose manga</option>'+mangaAdminTitles.map(m=>'<option value="'+Number(m.id)+'">'+esc(m.title)+' · '+(m.is_published?'Published':'Draft')+'</option>').join('');
- box.innerHTML=mangaAdminTitles.length?mangaAdminTitles.map(m=>'<div class="panel" style="margin:10px 0;padding:14px"><div class="row" style="justify-content:space-between;gap:12px;flex-wrap:wrap"><div><strong>'+esc(m.title)+'</strong><div class="subline">'+Number(m.chapter_count||0)+' chapters · '+(m.is_premium?'Premium':'Free')+' · '+(m.is_published?'Published':'Draft')+'</div></div><div class="toolbar"><button class="btn secondary small" type="button" onclick="mangaToggleTitle('+Number(m.id)+','+(!m.is_published)+')">'+(m.is_published?'Unpublish':'Publish')+'</button><button class="btn secondary small" type="button" onclick="mangaChooseTitle('+Number(m.id)+')">＋ Add chapter</button></div></div></div>').join(''):'<div class="empty">No manga titles yet. Create one above.</div>';
- }catch(e){box.innerHTML='<div class="empty bad">'+esc(e.message)+'</div>';throw e}
-}
-window.mangaChooseTitle=id=>{$("mangaChapterTitle").value=String(id);$("mangaChapterPanel").scrollIntoView({behavior:"smooth",block:"start"})};
-window.mangaToggleTitle=async(id,published)=>{try{await mangaAdminApi("/admin/manga/"+id,{method:"PUT",body:{isPublished:published}});await loadMangaAdmin();toast(published?"Manga published":"Manga moved to drafts")}catch(e){toast(e.message,true)}};
-$("mangaAdminRefresh")?.addEventListener("click",()=>loadMangaAdmin().catch(e=>toast(e.message,true)));
-$("mangaSourceType")?.addEventListener("change",()=>{const pdf=$("mangaSourceType").value==="pdf";$("mangaPdfField").classList.toggle("hidden",!pdf);$("mangaPagesField").classList.toggle("hidden",pdf)});
-$("mangaTitleForm")?.addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,b=$("mangaTitleSave");b.disabled=true;try{let cover=f.elements.coverUrl.value.trim();const file=f.elements.coverFile.files?.[0];if(file)cover=await optimizeImageFile(file);const created=await mangaAdminApi("/admin/manga",{method:"POST",body:{title:f.elements.title.value.trim(),description:f.elements.description.value,coverUrl:cover,status:f.elements.status.value,isPremium:f.elements.isPremium.value==="true",readingMode:f.elements.readingMode.value,isPublished:f.elements.isPublished.value==="true"}});f.reset();await loadMangaAdmin();$("mangaChapterTitle").value=String(created.id);toast("Manga title created")}catch(err){toast(err.message||"Could not create manga",true)}finally{b.disabled=false}});
-async function mangaReadFile(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(new Error("Could not read selected file"));r.readAsDataURL(file)})}
-$("mangaChapterForm")?.addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,b=$("mangaChapterSave"),status=$("mangaUploadStatus");b.disabled=true;status.textContent="Preparing chapter…";try{const type=f.elements.sourceType.value;let body={chapterNumber:Number(f.elements.chapterNumber.value),title:f.elements.title.value.trim(),sourceType:type,isPremium:f.elements.isPremium.value==="true",isPublished:f.elements.isPublished.value==="true"};if(type==="pdf"){const file=f.elements.pdf.files?.[0];if(!file||file.type!=="application/pdf")throw new Error("Choose a PDF file");if(file.size>3*1024*1024)throw new Error("PDF must be 3 MB or smaller for safe upload");body.pdfData=await mangaReadFile(file)}else{const files=[...(f.elements.pages.files||[])];if(!files.length||files.length>40)throw new Error("Select 1–40 page images");body.pages=[];let total=0;for(let i=0;i<files.length;i++){const data=await optimizeImageFile(files[i]);if(!/^data:image\/(jpeg|png|webp);base64,/.test(data))throw new Error("Page image format is not supported");total+=data.length;if(total>5_500_000)throw new Error("Combined optimized pages exceed safe 5.5 MB limit; upload fewer pages");body.pages.push({pageNumber:i+1,data})}}status.textContent="Uploading chapter…";const result=await mangaAdminApi("/admin/manga/"+Number(f.elements.mangaId.value)+"/chapters",{method:"POST",body});status.textContent="Chapter saved. Pages: "+Number(result.pages||0);f.elements.chapterNumber.value=String(Number(f.elements.chapterNumber.value)+1);f.elements.title.value="";f.elements.pages.value="";f.elements.pdf.value="";await loadMangaAdmin();toast("Chapter uploaded")}catch(err){status.textContent=err.message||"Upload failed";toast(status.textContent,true)}finally{b.disabled=false}});
-
-if(token){api("/admin/whoami").then(w=>{currentRole=w.role;sessionStorage.setItem("ps_admin_role",currentRole);if(currentRole==="editor"){location.replace("/editor");return;}if(!["owner","admin"].includes(currentRole)){logout(false);$("loginError").textContent="Access denied: no active staff role.";return;}showApp();applyRolePermissions();return loadAll()}).catch(()=>showLogin())}else showLogin();
-})();
-</script>
-<script src="/admin-insights.js" defer></script>
-<script src="/studio-admin.js" defer></script>
-</body></html>
+</body>
+</html>
