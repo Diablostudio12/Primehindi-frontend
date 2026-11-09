@@ -133,8 +133,8 @@ function servePage(file, scripts, decorate) {
       let html = pageCache.get(file);
       if (!html) {
         html = fs.readFileSync(path.join(__dirname, file), "utf8");
-        // Pin third-party CDN script (supply-chain safety) instead of "@latest".
-        html = html.split("https://unpkg.com/lucide@latest").join("https://unpkg.com/lucide@0.542.0");
+        // Serve Lucide locally to prevent network timeouts when offline or CDN blocked.
+        html = html.split("https://unpkg.com/lucide@latest").join("/lucide.min.js").split("https://unpkg.com/lucide@0.542.0").join("/lucide.min.js");
         // Staff bypass for maintenance mode and the 18+ fetch wrapper must load first (head), before the catalog fetch runs.
         if (file === "index.html") html = html.replace("<head>", '<head><script src="/maintenance-staff.js"></script><script src="/adult-filter.js"></script>');
         // Root-cause repair for the mobile header logo: index.html's stylesheet opens
@@ -249,8 +249,14 @@ app.get(["/accept-invite", "/accept-invite.html"], (req, res) => {
   res.sendFile(path.join(__dirname, "accept-invite.html"));
 });
 
-app.get(["/favicon.ico", "/logo.jpg", "/logo.png", "/assets/logo.jpg", "/assets/logo.png"], (req, res) => {
-  res.sendFile(path.join(__dirname, "app-icon.svg"));
+app.get(["/favicon.ico"], (req, res) => {
+  res.sendFile(path.join(__dirname, "favicon.ico"));
+});
+app.get(["/logo.jpg", "/assets/logo.jpg"], (req, res) => {
+  res.sendFile(path.join(__dirname, "assets", "logo.jpg"));
+});
+app.get(["/logo.png", "/assets/logo.png"], (req, res) => {
+  res.sendFile(path.join(__dirname, "assets", "logo.png"));
 });
 
 // Do not expose server source / package files / source maps through static hosting.
