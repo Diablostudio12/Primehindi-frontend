@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import fs from "fs";
 import path from "path";
@@ -12,30 +13,22 @@ const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 const port = process.env.PORT || 3000;
-// Backend API hosting is separate from the Neon database. Configure the
-// public HTTPS API origin with BACKEND_URL in the frontend host environment.
-// Cloudflare Worker is the canonical API origin. Never fall back to a retired host.
-const DEFAULT_BACKEND_URL = "https://prime-hindi-edge.primehindi.workers.dev";
+// Public HTTPS / HTTP backend API origin configured via BACKEND_URL environment variable.
 const backendUrl = (() => {
   try {
-    const configured = process.env.BACKEND_URL ? new URL(process.env.BACKEND_URL) : null;
-    if (configured?.protocol === "https:" && configured.hostname && !configured.username && !configured.password) {
-      return configured.origin;
+    const raw = process.env.BACKEND_URL;
+    if (raw) {
+      const configured = new URL(raw);
+      if ((configured.protocol === "https:" || configured.protocol === "http:") && configured.hostname) {
+        return configured.origin;
+      }
     }
   } catch {}
-  return DEFAULT_BACKEND_URL;
+  return "http://localhost:3000";
 })();
 const PROXY_SECRET = process.env.PROXY_SHARED_SECRET || "";
 const MAX_BODY = 9 * 1024 * 1024;
 const seo = createSeo({ backendUrl, secret: PROXY_SECRET });
-
-// Runtime patches below are string replacements on source files. If a pattern stops matching
-// (source changed), the patch would silently do nothing, so log it where Vercel logs show it.
-function patchOnce(label, text, search, replacement) {
-  const out = text.replace(search, replacement);
-  if (out === text) console.warn("[patch] not applied (no match): " + label);
-  return out;
-}
 
 // Security headers for every response (HTML, assets and the API proxy).
 app.use((req, res, next) => {
@@ -150,12 +143,6 @@ function servePage(file, scripts, decorate) {
         // query and never applies below 800px. Close the block right before the
         // "Header branding" comment. No-op once index.html itself is fixed.
         if (file === "index.html") {
-          html = patchOnce(
-            "index.html: close the unclosed @media(min-width:800px) block (expected once index.html itself is fixed)",
-            html,
-            /(footer:before\{right:clamp\(0px,calc\(\(100vw - 1200px\)\/2\),90px\)\})(\r?\n\/\* Header branding: larger logo with no clipping \*\/)/,
-            "$1}$2"
-          );
           // SEO round 2: alt text, lazy loading, WebP (see seo-patches.js)
           html = patchIndexHtml(html);
         }
@@ -198,20 +185,7 @@ let heroJs = null;
 app.get("/hero-desktop.js", (req, res, next) => {
   try {
     if (heroJs === null) {
-      let src = fs.readFileSync(path.join(__dirname, "hero-desktop.js"), "utf8");
-      src = patchOnce(
-        "hero-desktop.js: keep main side padding on the hero page",
-        src,
-        "max-width:1480px;padding-left:0;padding-right:0;box-sizing:border-box}",
-        "max-width:1480px;box-sizing:border-box}"
-      );
-      src = patchOnce(
-        "hero-desktop.js: hide the purple progress line",
-        src,
-        "z-index:5;background:rgba(255,255,255,.1)}",
-        "z-index:5;opacity:0;pointer-events:none;background:rgba(255,255,255,.1)}"
-      );
-      heroJs = patchScript("hero-desktop.js", src);
+      heroJs = patchScript("hero-desktop.js", fs.readFileSync(path.join(__dirname, "hero-desktop.js"), "utf8"));
     }
     res.set("Cache-Control", "no-cache");
     res.type("application/javascript").send(heroJs);
