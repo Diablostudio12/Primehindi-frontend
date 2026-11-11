@@ -120,6 +120,16 @@
   if (/(^|\\/)admin(?:\\/|$)/i.test(window.location.pathname) || /admin-portal\\.html$/i.test(window.location.pathname)) {
     document.addEventListener('DOMContentLoaded', function () {
       if (typeof window.lookupAnime !== 'function') return;
+      var lookupButton = document.querySelector('button[onclick="lookupAnime()"]');
+      if (lookupButton) lookupButton.textContent = 'Auto-fill anime details';
+      function notify(message, bad) {
+        var box = document.getElementById('toast');
+        if (!box) return;
+        box.textContent = message;
+        box.classList.toggle('bad', !!bad);
+        box.classList.remove('hidden');
+        window.setTimeout(function () { box.classList.add('hidden'); }, 3500);
+      }
       window.lookupAnime = async function () {
         var titleInput = document.getElementById('animeLookupTitle');
         var form = document.getElementById('animeForm');
@@ -129,7 +139,7 @@
           if (status) status.textContent = 'Enter an anime title first.';
           return;
         }
-        if (status) status.textContent = 'Searching Jikan securely…';
+        if (status) status.textContent = 'Searching anime catalogue…';
         try {
           var token = sessionStorage.getItem('ps_admin_token') || '';
           var response = await fetch('/api/admin/anime-lookup?q=' + encodeURIComponent(title), {
@@ -157,11 +167,11 @@
             form.elements.status.value = releaseStatus.indexOf('finished') >= 0 ? 'completed' :
               releaseStatus.indexOf('not yet') >= 0 ? 'upcoming' : 'ongoing';
           }
-          if (status) status.textContent = 'Details filled from Jikan. Review all fields before saving.';
-          if (typeof window.toast === 'function') window.toast('Anime details filled from Jikan');
+          if (status) status.textContent = 'Details filled from the anime catalogue. Review all fields before saving.';
+          notify('Anime details filled', false);
         } catch (error) {
           if (status) status.textContent = error.message || 'Anime lookup failed.';
-          if (typeof window.toast === 'function') window.toast(error.message || 'Anime lookup failed.', true);
+          notify(error.message || 'Anime lookup failed.', true);
         }
       };
     }, { once: true });
