@@ -114,4 +114,56 @@
       document.documentElement.classList.remove('ph-lock');
     }
   });
+
+  // Admin anime lookup: use the authenticated same-origin backend proxy instead
+  // of calling Jikan directly from the browser (avoids browser-side rate limits/CORS).
+  if (/(^|\\/)admin(?:\\/|$)/i.test(window.location.pathname) || /admin-portal\\.html$/i.test(window.location.pathname)) {
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof window.lookupAnime !== 'function') return;
+      window.lookupAnime = async function () {
+        var titleInput = document.getElementById('animeLookupTitle');
+        var form = document.getElementById('animeForm');
+        var title = (titleInput && titleInput.value.trim()) || (form && form.elements.title && form.elements.title.value.trim());
+        var status = document.getElementById('animeLookupStatus');
+        if (!title) {
+          if (status) status.textContent = 'Enter an anime title first.';
+          return;
+        }
+        if (status) status.textContent = 'Searching Jikan securely…';
+        try {
+          var token = sessionStorage.getItem('ps_admin_token') || '';
+          var response = await fetch('/api/admin/anime-lookup?q=' + encodeURIComponent(title), {
+            method: 'GET',
+            cache: 'no-store',
+            headers: { Accept: 'application/json', Authorization: 'Bearer ' + token }
+          });
+          var payload = await response.json().catch(function () { return {}; });
+          if (!response.ok) throw new Error(payload.error || 'Anime lookup failed (' + response.status + ').');
+          var a = Array.isArray(payload.data) ? payload.data[0] : null;
+          if (!a) throw new Error('No matching anime found. Try the English or Japanese title.');
+          if (!form) throw new Error('Anime form is not ready. Close and reopen it.');
+          form.elements.title.value = a.title_english || a.title || title;
+          form.elements.altTitle.value = a.title_japanese || '';
+          form.elements.year.value = a.year || (a.aired && a.aired.prop && a.aired.prop.from && a.aired.prop.from.year) || '';
+          form.elements.description.value = a.synopsis || '';
+          form.elements.posterUrl.value = (a.images && a.images.jpg && (a.images.jpg.large_image_url || a.images.jpg.image_url)) || '';
+          form.elements.bannerUrl.value = (a.trailer && a.trailer.images && a.trailer.images.maximum_image_url) ||
+            ((a.images && a.images.jpg && a.images.jpg.large_image_url) || '');
+          form.elements.genres.value = (Array.isArray(a.genres) ? a.genres : []).map(function (g) { return g.name; }).filter(Boolean).join(', ');
+          var type = String(a.type || '').toLowerCase();
+          form.elements.type.value = type === 'movie' ? 'movie' : type === 'ova' ? 'ova' : type === 'special' ? 'special' : 'series';
+          var releaseStatus = String(a.status || '').toLowerCase();
+          if (form.elements.status) {
+            form.elements.status.value = releaseStatus.indexOf('finished') >= 0 ? 'completed' :
+              releaseStatus.indexOf('not yet') >= 0 ? 'upcoming' : 'ongoing';
+          }
+          if (status) status.textContent = 'Details filled from Jikan. Review all fields before saving.';
+          if (typeof window.toast === 'function') window.toast('Anime details filled from Jikan');
+        } catch (error) {
+          if (status) status.textContent = error.message || 'Anime lookup failed.';
+          if (typeof window.toast === 'function') window.toast(error.message || 'Anime lookup failed.', true);
+        }
+      };
+    }, { once: true });
+  }
 })();
