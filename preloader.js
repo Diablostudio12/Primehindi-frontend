@@ -136,10 +136,10 @@
   });
 })();
 
-/* Prime Hindi atmosphere: fixed, lightweight snowfall behind the existing UI. */
+/* Prime Hindi atmosphere: gentle, translucent emoji snowfall. */
 (function () {
   var path = window.location.pathname || '/';
-  if (/^\/(?:admin(?:\.html|\/|$)|admin-portal(?:\.html|\/|$)|editor(?:\.html|\/|$)|studio-admin(?:\.html|\/|$)|accept-invite(?:\.html|\/|$))/i.test(path)) return;
+  if (/^\\/(?:admin(?:\\.html|\\/|$)|admin-portal(?:\\.html|\\/|$)|editor(?:\\.html|\\/|$)|studio-admin(?:\\.html|\\/|$)|accept-invite(?:\\.html|\\/|$))/i.test(path)) return;
 
   var css = ''
     + 'html,body{background-color:#070b16!important;}'
@@ -151,14 +151,19 @@
     + '#ph-snowfall{position:fixed;inset:0;z-index:1000;overflow:hidden;pointer-events:none;'
     + 'contain:strict;user-select:none;-webkit-user-select:none;}'
     + '#ph-snowfall .ph-snowflake{position:absolute;top:-12vh;left:var(--ph-left);'
-    + 'width:var(--ph-size);height:var(--ph-size);border-radius:50%;'
-    + 'background:rgba(224,239,255,.92);opacity:0;'
-    + 'box-shadow:0 0 5px rgba(157,198,255,.3);'
+    + 'display:block;font-family:"Noto Color Emoji","Apple Color Emoji",sans-serif;'
+    + 'font-size:var(--ph-size);line-height:1;color:rgba(235,246,255,.82);'
+    + 'opacity:0;text-shadow:0 0 5px rgba(190,220,255,.28);'
+    + 'filter:blur(var(--ph-blur));'
     + 'animation:ph-snow-fall var(--ph-duration) linear var(--ph-delay) infinite;'
     + 'will-change:transform,opacity;}'
-    + '@keyframes ph-snow-fall{0%{transform:translate3d(0,-8vh,0);opacity:0;}'
-    + '10%{opacity:var(--ph-opacity);}90%{opacity:var(--ph-opacity);}'
-    + '100%{transform:translate3d(var(--ph-drift),112vh,0);opacity:0;}}'
+    + '@keyframes ph-snow-fall{0%{transform:translate3d(0,-10vh,0) rotate(0deg);opacity:0;}'
+    + '8%{opacity:var(--ph-opacity);}'
+    + '25%{transform:translate3d(calc(var(--ph-drift)*.28),18vh,0) rotate(75deg);}'
+    + '52%{transform:translate3d(calc(var(--ph-drift)*-.12),52vh,0) rotate(190deg);}'
+    + '78%{transform:translate3d(calc(var(--ph-drift)*.72),82vh,0) rotate(285deg);}'
+    + '94%{opacity:var(--ph-opacity);}'
+    + '100%{transform:translate3d(var(--ph-drift),112vh,0) rotate(360deg);opacity:0;}}'
     + '@media(prefers-reduced-motion:reduce){#ph-snowfall{display:none!important;}'
     + '#app::before{background:linear-gradient(180deg,#070d1b 0%,#080f20 54%,#070b16 100%);}}';
 
@@ -178,7 +183,7 @@
     var isMobile = window.matchMedia
       ? window.matchMedia('(max-width: 700px)').matches
       : window.innerWidth <= 700;
-    var count = isMobile ? 18 : 38;
+    var count = isMobile ? 22 : 42;
     var layer = document.createElement('div');
     layer.id = 'ph-snowfall';
     layer.setAttribute('aria-hidden', 'true');
@@ -186,12 +191,14 @@
     for (var i = 0; i < count; i++) {
       var flake = document.createElement('span');
       flake.className = 'ph-snowflake';
+      flake.textContent = '❄️';
       flake.style.setProperty('--ph-left', (Math.random() * 100).toFixed(2) + '%');
-      flake.style.setProperty('--ph-size', (1.2 + Math.random() * 1.7).toFixed(2) + 'px');
-      flake.style.setProperty('--ph-duration', (19 + Math.random() * 16).toFixed(2) + 's');
-      flake.style.setProperty('--ph-delay', (-Math.random() * 34).toFixed(2) + 's');
-      flake.style.setProperty('--ph-opacity', (0.2 + Math.random() * 0.28).toFixed(2));
-      flake.style.setProperty('--ph-drift', ((Math.random() - 0.5) * 90).toFixed(1) + 'px');
+      flake.style.setProperty('--ph-size', (isMobile ? 11 + Math.random() * 8 : 13 + Math.random() * 10).toFixed(1) + 'px');
+      flake.style.setProperty('--ph-duration', (10 + Math.random() * 9).toFixed(2) + 's');
+      flake.style.setProperty('--ph-delay', (-Math.random() * 19).toFixed(2) + 's');
+      flake.style.setProperty('--ph-opacity', (0.24 + Math.random() * 0.34).toFixed(2));
+      flake.style.setProperty('--ph-drift', ((Math.random() - 0.5) * (isMobile ? 90 : 150)).toFixed(1) + 'px');
+      flake.style.setProperty('--ph-blur', (Math.random() * 0.35).toFixed(2) + 'px');
       layer.appendChild(flake);
     }
 
