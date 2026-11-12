@@ -135,3 +135,72 @@
     }
   });
 })();
+
+/* Prime Hindi atmosphere: fixed, lightweight snowfall behind the existing UI. */
+(function () {
+  var path = window.location.pathname || '/';
+  if (/^\/(?:admin(?:\.html|\/|$)|admin-portal(?:\.html|\/|$)|editor(?:\.html|\/|$)|studio-admin(?:\.html|\/|$)|accept-invite(?:\.html|\/|$))/i.test(path)) return;
+
+  var css = ''
+    + 'html,body{background-color:#070b16!important;}'
+    + '#app{isolation:isolate;}'
+    + '#app::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;'
+    + 'background:radial-gradient(950px 620px at 12% 5%,rgba(31,65,126,.25),transparent 68%),'
+    + 'radial-gradient(850px 580px at 88% 24%,rgba(49,42,118,.17),transparent 70%),'
+    + 'linear-gradient(180deg,#070d1b 0%,#080f20 54%,#070b16 100%);}'
+    + '#ph-snowfall{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;'
+    + 'contain:strict;user-select:none;-webkit-user-select:none;}'
+    + '#ph-snowfall .ph-snowflake{position:absolute;top:-12vh;left:var(--ph-left);'
+    + 'width:var(--ph-size);height:var(--ph-size);border-radius:50%;'
+    + 'background:rgba(224,239,255,.92);opacity:0;'
+    + 'box-shadow:0 0 5px rgba(157,198,255,.3);'
+    + 'animation:ph-snow-fall var(--ph-duration) linear var(--ph-delay) infinite;'
+    + 'will-change:transform,opacity;}'
+    + '@keyframes ph-snow-fall{0%{transform:translate3d(0,-8vh,0);opacity:0;}'
+    + '10%{opacity:var(--ph-opacity);}90%{opacity:var(--ph-opacity);}'
+    + '100%{transform:translate3d(var(--ph-drift),112vh,0);opacity:0;}}'
+    + '@media(prefers-reduced-motion:reduce){#ph-snowfall{display:none!important;}'
+    + '#app::before{background:linear-gradient(180deg,#070d1b 0%,#080f20 54%,#070b16 100%);}}';
+
+  var style = document.createElement('style');
+  style.id = 'ph-atmosphere-css';
+  style.textContent = css;
+  (document.head || document.documentElement).appendChild(style);
+
+  function mountSnowfall() {
+    var app = document.getElementById('app');
+    if (!app || document.getElementById('ph-snowfall')) return;
+
+    var reducedMotion = window.matchMedia
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
+
+    var isMobile = window.matchMedia
+      ? window.matchMedia('(max-width: 700px)').matches
+      : window.innerWidth <= 700;
+    var count = isMobile ? 18 : 38;
+    var layer = document.createElement('div');
+    layer.id = 'ph-snowfall';
+    layer.setAttribute('aria-hidden', 'true');
+
+    for (var i = 0; i < count; i++) {
+      var flake = document.createElement('span');
+      flake.className = 'ph-snowflake';
+      flake.style.setProperty('--ph-left', (Math.random() * 100).toFixed(2) + '%');
+      flake.style.setProperty('--ph-size', (1.2 + Math.random() * 1.7).toFixed(2) + 'px');
+      flake.style.setProperty('--ph-duration', (19 + Math.random() * 16).toFixed(2) + 's');
+      flake.style.setProperty('--ph-delay', (-Math.random() * 34).toFixed(2) + 's');
+      flake.style.setProperty('--ph-opacity', (0.2 + Math.random() * 0.28).toFixed(2));
+      flake.style.setProperty('--ph-drift', ((Math.random() - 0.5) * 90).toFixed(1) + 'px');
+      layer.appendChild(flake);
+    }
+
+    app.insertBefore(layer, app.firstChild);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountSnowfall, { once: true });
+  } else {
+    mountSnowfall();
+  }
+})();
