@@ -494,4 +494,28 @@ if ("serviceWorker" in navigator) {
   header button#headerNotifications.header-notifications { flex-basis: 36px !important; width: 36px !important; min-width: 36px !important; max-width: 36px !important; height: 36px !important; }
 }
 </style>
+<script id="primehindi-header-deduplicate">
+/* Keep one header control of each type if another script accidentally injects duplicates. */
+(function () {
+  const header = document.querySelector('body > header');
+  if (!header) return;
+  const keepOne = (selector) => {
+    const nodes = header.querySelectorAll(selector);
+    nodes.forEach((node, index) => { if (index > 0) node.remove(); });
+  };
+  const normalize = () => {
+    keepOne('.header-age-toggle');
+    keepOne('.header-notifications');
+    keepOne('#accountBtn');
+    const account = header.querySelector('#accountBtn');
+    if (account) {
+      account.style.setProperty('display', 'inline-flex', 'important');
+      account.style.setProperty('visibility', 'visible', 'important');
+      account.style.setProperty('opacity', '1', 'important');
+    }
+  };
+  normalize();
+  new MutationObserver(normalize).observe(header, { childList: true, subtree: true });
+})();
+</script>
 </body></html>
