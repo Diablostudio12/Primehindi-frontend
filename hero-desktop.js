@@ -75,6 +75,10 @@
     '.pn-g{display:flex;gap:18px;overflow-x:auto;flex-wrap:nowrap;scroll-snap-type:x proximity;scrollbar-width:none;-ms-overflow-style:none;margin:0;padding:4px 0 14px}',
     '.pn-g::-webkit-scrollbar{display:none}',
     '.pn-g .cd{flex:0 0 170px!important;width:170px!important;min-width:170px!important;max-width:170px!important;scroll-snap-align:start;overflow:visible}',
+    /* Keep each poster image clipped to its own 2:3 frame; never let a lazy/hover image bleed below the card. */
+    '.pn-g .cd>.po{display:block;position:relative;width:100%;height:auto!important;aspect-ratio:2/3!important;overflow:hidden!important;contain:paint}',
+    '.pn-g .cd>.po>img{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important}',
+    '.pn-g .cd>p,.pn-g .cd>small{display:block;flex:none;min-height:0}',
     '.pn-g.w .cd{flex:0 0 260px!important;width:260px!important;min-width:260px!important;max-width:260px!important}',
     '.pn-all{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:26px 20px}.pn-all.w{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}',
     '.cd p{font-size:15px}}',
@@ -261,8 +265,23 @@
     window.syncAccountButton = function () { var r = oSync.apply(this, arguments); decorateAccount(); return r; };
   }
   function dockNotif() {
-    var box = document.getElementById('pdiNotificationWidget'), h = document.querySelector('header'), acc = document.getElementById('accountBtn');
-    if (box && h && acc && box.parentNode !== h) h.insertBefore(box, acc);
+    var box = document.getElementById('pdiNotificationWidget');
+    var h = document.querySelector('header');
+    var acc = document.getElementById('accountBtn');
+    var bell = document.getElementById('headerNotifications');
+    if (!box || !h || !acc) return;
+    if (box.parentNode !== h) h.insertBefore(box, acc);
+    var legacyToggle = box.querySelector('#pdiNotifToggle');
+    if (legacyToggle) {
+      // Keep the notification panel, but let the one static header bell open it.
+      legacyToggle.style.setProperty('display', 'none', 'important');
+      legacyToggle.setAttribute('aria-hidden', 'true');
+      legacyToggle.tabIndex = -1;
+      if (bell && !bell.dataset.pnNotifBound) {
+        bell.dataset.pnNotifBound = '1';
+        bell.addEventListener('click', function () { legacyToggle.click(); });
+      }
+    }
   }
 
   function ensureHeroDialog() {
