@@ -148,7 +148,7 @@
     + 'background:radial-gradient(950px 620px at 12% 5%,rgba(31,65,126,.25),transparent 68%),'
     + 'radial-gradient(850px 580px at 88% 24%,rgba(49,42,118,.17),transparent 70%),'
     + 'linear-gradient(180deg,#070d1b 0%,#080f20 54%,#070b16 100%);}'
-    + '#ph-snowfall{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;'
+    + '#ph-snowfall{position:fixed;inset:0;z-index:1000;overflow:hidden;pointer-events:none;'
     + 'contain:strict;user-select:none;-webkit-user-select:none;}'
     + '#ph-snowfall .ph-snowflake{position:absolute;top:-12vh;left:var(--ph-left);'
     + 'width:var(--ph-size);height:var(--ph-size);border-radius:50%;'
@@ -195,7 +195,7 @@
       layer.appendChild(flake);
     }
 
-    app.insertBefore(layer, app.firstChild);
+    document.body.appendChild(layer);
   }
 
   if (document.readyState === 'loading') {
