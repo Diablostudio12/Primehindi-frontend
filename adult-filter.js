@@ -70,17 +70,29 @@
   }
 
   function mount() {
-    if (document.querySelector('header .pdi-adult')) return;
-    var st = document.createElement('style');
-    st.textContent = css;
-    document.head.appendChild(st);
+    if (!document.querySelector('style[data-pdi-adult-style]')) {
+      var st = document.createElement('style');
+      st.setAttribute('data-pdi-adult-style', '1');
+      st.textContent = css;
+      document.head.appendChild(st);
+    }
     var header = document.querySelector('header');
     if (header) {
-      var acc = document.getElementById('accountBtn');
-      header.insertBefore(makeBtn(), acc || header.lastElementChild);
+      // index.html already owns the visible header toggle; bind it instead of cloning it.
+      var existing = document.getElementById('headerAgeToggle') || header.querySelector('.pdi-adult');
+      if (existing) {
+        existing.classList.add('pdi-adult');
+        if (!existing.dataset.pdiAdultBound) {
+          existing.dataset.pdiAdultBound = '1';
+          existing.addEventListener('click', toggle);
+        }
+      } else {
+        var acc = document.getElementById('accountBtn');
+        header.insertBefore(makeBtn(), acc || header.lastElementChild);
+      }
     }
     var dr = document.getElementById('dr');
-    if (dr) dr.insertBefore(makeBtn(), dr.firstChild);
+    if (dr && !dr.querySelector('.pdi-adult')) dr.insertBefore(makeBtn(), dr.firstChild);
     paint();
   }
 
