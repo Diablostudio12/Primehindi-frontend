@@ -279,7 +279,11 @@
       legacyToggle.tabIndex = -1;
       if (bell && !bell.dataset.pnNotifBound) {
         bell.dataset.pnNotifBound = '1';
-        bell.addEventListener('click', function () { legacyToggle.click(); });
+        bell.addEventListener('click', function () {
+          // mountNotifications rebuilds its internal button on route changes; resolve it at click time.
+          var currentToggle = document.getElementById('pdiNotifToggle');
+          if (currentToggle) currentToggle.click();
+        });
       }
     }
   }
