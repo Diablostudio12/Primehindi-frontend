@@ -18,6 +18,10 @@
     '.pn-hs:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px rgba(47,107,255,.2)}.pn-hs svg{flex:0 0 auto}}',
     /* account avatar */
     '.signin-btn.account-signed-in{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:var(--cd);border:1px solid var(--ln);color:var(--tx)}',
+    /* Keep one full-size profile image; do not nest a second circular avatar inside the button. */
+    '.account-avatar-only{padding:0!important;overflow:hidden!important;border-radius:50%!important}',
+    '.account-avatar-only>.header-account-avatar{display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;border-radius:50%!important}',
+    '@media(max-width:600px){header #headerAgeToggle{margin-left:auto!important}header #accountBtn{flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important}}',
     '.pn-av{width:30px;height:30px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#7c5cff,#2f6bff);color:#fff;font:700 14px Sora,Inter,sans-serif}.pn-av img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}',
     '.pn-an{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}',
     '@media(max-width:699px){.pn-an{display:none}.signin-btn.account-signed-in{padding:4px;max-width:none!important}}',
@@ -254,11 +258,19 @@
     var b = document.getElementById('accountBtn');
     if (!b || !b.classList.contains('account-signed-in')) return;
     var name = 'My Profile', avatar = '';
-    try { var u = JSON.parse(localStorage.getItem('pdi_stream_user') || '{}'); name = u.display_name || u.displayName || name; avatar = u.avatarUrl || u.avatar_url || u.photoURL || u.picture || ''; } catch (e) {}
+    try {
+      var u = JSON.parse(localStorage.getItem('pdi_stream_user') || '{}');
+      name = u.display_name || u.displayName || u.username || name;
+      avatar = u.avatarUrl || u.avatar_url || u.profile_photo_url || u.pendingAvatar || u.photoURL || u.picture || '';
+    } catch (e) {}
     var initial = esc(String(name).trim().charAt(0).toUpperCase() || 'P');
-    var avatarMarkup = avatar ? '<span class="pn-av"><img src="' + esc(avatar) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=this.dataset.initial" data-initial="' + initial + '"></span>' : '<span class="pn-av">' + initial + '</span>';
-    b.innerHTML = avatarMarkup + '<span class="pn-an">' + esc(name) + '</span>';
+    if (avatar) {
+      b.innerHTML = '<img class="header-account-avatar" src="' + esc(avatar) + '" alt="" referrerpolicy="no-referrer" data-initial="' + initial + '" onerror="this.outerHTML=\'<span class=&quot;header-account-initial&quot;>\'+this.dataset.initial+\'</span>\'">';
+    } else {
+      b.innerHTML = '<span class="header-account-initial">' + initial + '</span>';
+    }
     b.title = name;
+    b.setAttribute('aria-label', 'Your profile');
   }
   if (typeof window.syncAccountButton === 'function') {
     var oSync = window.syncAccountButton;
