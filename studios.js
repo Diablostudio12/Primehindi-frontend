@@ -68,7 +68,7 @@
   }
 
   fetch('/api/studios', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
-    studios = Array.isArray(rows) ? rows : [];
+    studios = Array.isArray(rows) ? rows : []; window.__primeHindiStudios = studios;
     var h = location.hash.replace(/^#\/?/, '').split('/')[0];
     if (studios.length && (h === '' || h === 'home') && catalogReady) route();
   }).catch(function () {});
