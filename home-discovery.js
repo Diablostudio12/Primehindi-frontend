@@ -33,19 +33,6 @@
     if (movies.length) extra += section('Anime Movies', '#/list/movies', cards(movies.slice(0, 12)));
     if (rated.length) extra += section('Top Rated', '#/list/top-rated', cards(rated.slice(0, 12)));
 
-    var genreNames = [];
-    all.forEach(function (a) {
-      (Array.isArray(a.genres) && a.genres.length ? a.genres : [a.g || 'Anime']).forEach(function (g) {
-        if (g && genreNames.indexOf(g) === -1) genreNames.push(g);
-      });
-    });
-    if (genreNames.length) {
-      extra += section('Browse by Genre', '#/categories',
-        '<div class="chs ph-genre-chips">' + genreNames.slice(0, 14).map(function (g) {
-          return '<a class="chip" href="#/search" data-ph-genre="' + esc(g) + '">' + esc(g) + '</a>';
-        }).join('') + '</div>');
-    }
-
     var token = '';
     try { token = localStorage.getItem('pdi_stream_token') || ''; } catch (e) {}
     if (token) {

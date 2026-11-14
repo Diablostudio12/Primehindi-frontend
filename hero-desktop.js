@@ -92,6 +92,14 @@
     '.gr .cd .po:after,.rib .cd .po:after,.pn-g .cd .po:after,.pn-all .cd .po:after{content:"\\25B6";position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(124,92,255,.92);color:#fff;display:grid;place-items:center;font-size:18px;padding-left:3px;opacity:0;transform:scale(.7);transition:opacity .25s,transform .25s;box-shadow:0 8px 28px rgba(124,92,255,.5);pointer-events:none}',
     '.gr .cd:hover .po:after,.rib .cd:hover .po:after,.pn-g .cd:hover .po:after,.pn-all .cd:hover .po:after{opacity:1;transform:none}',
     '.pn-g .cd,.pn-all .cd,.gr .cd{transition:transform .25s}.pn-g .cd:hover,.pn-all .cd:hover,.gr .cd:hover{transform:translateY(-4px)}}',
+    '.ph-badge{position:absolute;top:9px;right:8px;z-index:2;font:800 9px Inter;padding:4px 7px;border-radius:6px;letter-spacing:.04em;font-style:normal}.ph-badge.new{background:#ef4444;color:#fff}.ph-badge.dub{top:auto;bottom:9px;left:8px;right:auto;background:#6d28d9;color:#fff}.ph-badge.sub{top:auto;bottom:9px;right:8px;background:#0e7490;color:#fff}',
+    '.ph-top10{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 12px;scrollbar-width:none}.ph-top10-card{display:flex;align-items:center;gap:4px;flex:0 0 180px;scroll-snap-align:start;min-width:0}.ph-top10-card>b{font:900 104px/.85 Sora;color:transparent;-webkit-text-stroke:2px #dce4f5;letter-spacing:-.1em}.ph-top10-card>.cd{flex:1;min-width:0;width:130px!important}.ph-top10-card .cd>p{font-size:12px}',
+    '.ph-original-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ph-original{min-width:0;overflow:hidden;border:1px solid var(--ln);border-radius:16px;background:linear-gradient(135deg,rgba(47,107,255,.2),rgba(124,58,237,.18)),var(--cd);transition:transform .2s,box-shadow .2s}.ph-original-art{height:108px;display:grid;place-items:center;padding:12px;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.12),transparent 70%)}.ph-original-art img{width:100%;height:100%;object-fit:contain}.ph-original-art b{font:700 18px Sora;text-align:center}.ph-original>div:last-child{padding:10px 12px}.ph-original strong,.ph-original small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ph-original small{margin-top:3px;color:var(--mu)}',
+    '.ph-genre-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ph-genre-grid a{padding:18px 14px;border-radius:14px;background:linear-gradient(135deg,var(--genre),color-mix(in srgb,var(--genre),#111622 55%));font:700 14px Sora;box-shadow:inset 0 1px rgba(255,255,255,.2);transition:transform .2s,filter .2s}.ph-genre-grid a:active{transform:scale(.97);filter:brightness(1.15)}',
+    '.ph-seasonal{display:none;margin:26px 0;padding:18px 20px;border-radius:16px;background:linear-gradient(110deg,#4f46e5,#9333ea,#db2777);color:#fff}.ph-seasonal strong,.ph-seasonal span{display:block}.ph-seasonal strong{font:700 18px Sora}.ph-seasonal span{opacity:.86;font-size:13px;margin-top:4px}',
+    '.ph-genre-chips{display:none!important}',
+    '@media(hover:hover){.po{transition:transform .25s,box-shadow .25s}.cd:hover .po{transform:translateY(-3px);box-shadow:0 12px 30px rgba(124,92,255,.24)}}',
+    '@media(min-width:700px){.ph-genre-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.ph-original-art{height:150px}.ph-top10-card{flex-basis:210px}}',
     /* ---------- footer ---------- */
     '@media(min-width:800px){footer{min-height:0!important;padding:44px 28px 26px!important}',
     'footer .fi{max-width:1480px!important;grid-template-columns:1.6fr 1fr 1fr!important;padding-right:clamp(260px,26vw,420px)!important;min-height:300px;align-content:start}',
@@ -119,15 +127,17 @@
         var n = epNum(e);
         idx++;
         if (!(n > 0) || (!e.video_url && !e.thumbnail_url)) return;
-        out.push({ a: a, e: e, n: n, i: idx, t: Date.parse(e.created_at || e.createdAt || e.updated_at || '') || 0 });
+        out.push({ a: a, e: e, n: n, i: idx, t: Date.parse(e.created_at || e.createdAt || '') || 0, id: Number(e.id) || 0 });
       });
     });
-    out.sort(function (x, y) { return (y.t - x.t) || (y.i - x.i); });
-    return out;
+    out.sort(function (x, y) { return (y.t - x.t) || (y.id - x.id) || (y.i - x.i); });
+    var seenAnime = Object.create(null);
+    return out.filter(function (x) { var k = String(x.a.i); if (seenAnime[k]) return false; seenAnime[k] = true; return true; });
   }
   function epCard(x) {
     var a = x.a, e = x.e, img = e.thumbnail_url || a.bannerUrl || a.posterUrl || '';
-    return '<a class="cd pn-ep" href="#/watch/' + a.i + '/' + x.n + '"><div class="po wd" ' + st(a) + '>' +
+    var season = Number(e.seasonNumber != null ? e.seasonNumber : e.season_number) || 1;
+    return '<a class="cd pn-ep" href="#/watch/' + a.i + '/' + x.n + '/' + season + '"><div class="po wd" ' + st(a) + '>' +
       (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0" onerror="this.remove()">' : '') +
       '<i>EP ' + x.n + '</i></div><p>' + esc(a.t) + '</p><small>' + esc(e.title || ('Episode ' + x.n)) + '</small></a>';
   }
@@ -150,7 +160,10 @@
       '<div class="hs-bg" style="background-image:url(&quot;' + url(bg) + '&quot;)"></div><div class="hs-sh"></div>' +
       '<div class="hs-in"><div class="hs-l">' +
       '<div class="hs-t">' + esc(a.t) + '</div>' +
-      '<div class="hs-b"><a class="p" data-hero-watch href="#/watch/' + encodeURIComponent(a.i) + '/1">&#9654; Watch Now</a><button type="button" data-wl data-anime-id="' + esc(a.i) + '">&#128278; Watchlist</button></div>' +
+      '<div class="hs-g">' + (a.genres || [a.g]).slice(0,3).map(function(g){return '<span>' + esc(g) + '</span>';}).join('') + '</div>' +
+      '<div class="hs-m">' + (Number(a.r)>0?'<span>★ ' + esc(a.r) + '</span>':'') + (Number(a.n)>0?'<span>' + esc(a.n) + ' episodes</span>':'') + '<span>' + (a.hindiDub?'Hindi Dub':(a.subtitles?'Subtitles':'')) + '</span></div>' +
+      '<p class="hs-d">' + esc(syn(a) || 'Discover this anime on PrimeHindi.') + '</p>' +
+      '<div class="hs-b"><a class="p" data-hero-watch href="#/watch/' + encodeURIComponent(a.i) + '/1">&#9654; Watch Now</a><button type="button" data-wl data-anime-id="' + esc(a.i) + '">＋ Add to watchlist</button></div>' +
       '</div>' + (poster ? '<div class="hs-p" style="background-image:url(&quot;' + url(poster) + '&quot;)"></div>' : '') + '</div></article>';
   }
   function heroHtml(g) {
@@ -216,8 +229,20 @@
     try { base = origHome.apply(this, arguments) || ''; } catch (e) { base = ''; }
     var si = base.indexOf('<section><div class="sh"><h2>Studios</h2>'), studios = '';
     if (si >= 0) { var sj = base.indexOf('</section>', si); if (sj > si) studios = base.slice(si, sj + 10); }
-    var g = A.filter(good), L = lists(g), out = heroHtml(g) + studios;
+    var g = A.filter(good), L = lists(g), out = heroHtml(g);
     var seen = key(g);
+    var studioRows = Array.isArray(window.__primeHindiStudios) ? window.__primeHindiStudios : [];
+    var originalStudios = studioRows.filter(function(s){return /chitravaaah|primordial dubbers india/i.test(s.name||'');});
+    if (originalStudios.length) out += sec('Only on PrimeHindi · Hindi Dub Originals', '#/studio/'+encodeURIComponent(originalStudios[0].slug), '<div class="ph-original-grid">' + originalStudios.map(function(s){var titles=g.filter(function(a){return String(a.studioName||'').toLowerCase()===String(s.name||'').toLowerCase();});return '<a class="ph-original" href="#/studio/'+encodeURIComponent(s.slug)+'"><div class="ph-original-art">'+(s.logo_url?'<img src="'+url(s.logo_url)+'" alt="'+esc(s.name)+'" loading="lazy">':'<b>'+esc(s.name)+'</b>')+'</div><div><strong>'+esc(s.name)+'</strong><small>'+titles.length+' Hindi dub '+(titles.length===1?'title':'titles')+'</small></div></a>';}).join('')+'</div>');
+    var top10 = g.slice(0,10);
+    if(top10.length) out += sec('Top 10 on PrimeHindi', '#/list/trending', '<div class="ph-top10">'+top10.map(function(a,i){return '<div class="ph-top10-card"><b>'+(i+1)+'</b>'+cd(a)+'</div>';}).join('')+'</div>');
+    var binge = g.filter(function(a){return /completed|complete|finished/i.test(a.s||'') && (Number(a.n)===12 || Number(a.n)===13);});
+    if(binge.length) out += sec('Binge-ready', '#/list/recent', '<div class="pn-g">'+binge.slice(0,10).map(cd).join('')+'</div>');
+    var genres = []; g.forEach(function(a){(a.genres||[a.g]).forEach(function(v){if(v&&genres.indexOf(v)<0)genres.push(v);});});
+    var palette=['#7c3aed','#db2777','#2563eb','#059669','#d97706','#0891b2','#be123c','#4f46e5','#65a30d','#9333ea','#0f766e','#c2410c'];
+    if(genres.length) out += sec('Explore by Genre', '#/categories', '<div class="ph-genre-grid">'+genres.slice(0,16).map(function(v,i){return '<a href="#/search" data-ph-genre="'+esc(v)+'" style="--genre:'+palette[i%palette.length]+'">'+esc(v)+'</a>';}).join('')+'</div>');
+    var seasonal = window.PH_SEASONAL_BANNER;
+    if(seasonal && seasonal.enabled && seasonal.title) out += '<a class="ph-seasonal" style="display:block" href="'+(seasonal.href||'#/browse')+'"><strong>'+esc(seasonal.title)+'</strong><span>'+esc(seasonal.subtitle||'Explore featured anime')+'</span></a>';
     if (g.length) out += sec(L.trending.t, '#/list/trending', '<div class="pn-g">' + g.slice(0, 7).map(cd).join('') + '</div>');
     var ev = episodes().slice(0, 5);
     if (ev.length) out += sec(L.episodes.t, '#/list/episodes', '<div class="pn-g w">' + ev.map(epCard).join('') + '</div>');
