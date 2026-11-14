@@ -1,4 +1,3 @@
-import "dotenv/config";
 import express from "express";
 import fs from "fs";
 import path from "path";
@@ -13,19 +12,9 @@ const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 const port = process.env.PORT || 3000;
-// Public HTTPS / HTTP backend API origin configured via BACKEND_URL environment variable.
-const backendUrl = (() => {
-  try {
-    const raw = process.env.BACKEND_URL;
-    if (raw) {
-      const configured = new URL(raw);
-      if ((configured.protocol === "https:" || configured.protocol === "http:") && configured.hostname) {
-        return configured.origin;
-      }
-    }
-  } catch {}
-  return "http://localhost:3000";
-})();
+const backendUrl =
+  process.env.BACKEND_URL ||
+  "https://primordial-streaming-backend-production.up.railway.app";
 const PROXY_SECRET = process.env.PROXY_SHARED_SECRET || "";
 const MAX_BODY = 9 * 1024 * 1024;
 const seo = createSeo({ backendUrl, secret: PROXY_SECRET });
@@ -41,7 +30,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// 301: any other host (www, alternate domains) -> the main domain from SITE_URL.
+// 301: any other host (old Railway domain, www) -> the main domain from SITE_URL.
 // Does nothing while SITE_URL is unset. /api and non-GET requests are never redirected.
 const SITE_ORIGIN = (() => {
   try {
@@ -53,7 +42,7 @@ const SITE_ORIGIN = (() => {
 app.use((req, res, next) => {
   if (!SITE_ORIGIN || !/^(GET|HEAD)$/.test(req.method) || req.path.startsWith("/api")) return next();
   const host = String(req.get("host") || "").toLowerCase();
-  if (!host || host === new URL(SITE_ORIGIN).host) return next();
+  if (!host || host === new URL(SITE_ORIGIN).host || host === "healthcheck.railway.app") return next();
   return res.redirect(301, SITE_ORIGIN + req.originalUrl);
 });
 
@@ -71,6 +60,97 @@ app.use(seo.redirects);
 
 // #12: resized WebP versions of catalog images (/img?u=...&w=...).
 registerImgProxy(app, { backendUrl, secret: PROXY_SECRET });
+
+// Short-lived edge cache for public metadata. Authenticated and write requests always pass through.
+const publicApiCache = new Map();
+const publicApiPending = new Map();
+const PUBLIC_API_TTL_MS = 15000;
+const PUBLIC_API_CACHE_LIMIT = 300;
+const PUBLIC_API_CACHE_CONTROL = "public, max-age=10, stale-while-revalidate=30";
+
+function isPublicMetadataUrl(url) {
+  const pathname = String(url || "").split("?")[0];
+  return /^\/api\/anime(?:\/[^/]+)?$/.test(pathname) ||
+    /^\/api\/studios(?:\/[^/]+)?$/.test(pathname) ||
+    pathname === "/api/site-settings" ||
+    pathname === "/api/branding" ||
+    /^\/api\/manga(?:\/[^/]+)?$/.test(pathname);
+}
+
+app.use("/api", async (req, res, next) => {
+  if (req.method !== "GET") {
+    if (/^\/api\/admin\//.test(req.originalUrl) && ["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+      publicApiCache.clear();
+    }
+    return next();
+  }
+  if (!isPublicMetadataUrl(req.originalUrl) || req.headers.authorization || req.headers.cookie) return next();
+
+  const key = req.originalUrl;
+  const now = Date.now();
+  const setCacheHeaders = (kind) => {
+    res.set("Cache-Control", PUBLIC_API_CACHE_CONTROL);
+    res.vary("Authorization");
+    res.vary("Cookie");
+    res.set("X-PrimeHindi-Edge-Cache", kind);
+  };
+  const hit = publicApiCache.get(key);
+  if (hit && hit.expiresAt > now) {
+    setCacheHeaders("HIT");
+    return res.status(hit.status).type(hit.contentType || "application/json").send(hit.body);
+  }
+  if (hit) publicApiCache.delete(key);
+
+  const waiting = publicApiPending.get(key);
+  if (waiting) {
+    const shared = await waiting;
+    if (shared) {
+      setCacheHeaders("COALESCED");
+      return res.status(shared.status).type(shared.contentType || "application/json").send(shared.body);
+    }
+    return next();
+  }
+
+  let resolvePending;
+  let settled = false;
+  const promise = new Promise((resolve) => { resolvePending = resolve; });
+  publicApiPending.set(key, promise);
+  const settle = (value) => {
+    if (settled) return;
+    settled = true;
+    resolvePending(value);
+  };
+  res.once("finish", () => {
+    settle(null);
+    if (publicApiPending.get(key) === promise) publicApiPending.delete(key);
+  });
+
+  setCacheHeaders("MISS");
+  const originalSend = res.send.bind(res);
+  res.send = (body) => {
+    const status = res.statusCode || 200;
+    if (status >= 200 && status < 300) {
+      let payload = null;
+      if (Buffer.isBuffer(body)) payload = Buffer.from(body);
+      else if (body instanceof Uint8Array) payload = Buffer.from(body);
+      else if (typeof body === "string") payload = Buffer.from(body);
+      if (payload && payload.length <= 2 * 1024 * 1024) {
+        const entry = {
+          status,
+          body: payload,
+          contentType: String(res.getHeader("content-type") || "application/json"),
+          expiresAt: Date.now() + PUBLIC_API_TTL_MS
+        };
+        publicApiCache.delete(key);
+        publicApiCache.set(key, entry);
+        while (publicApiCache.size > PUBLIC_API_CACHE_LIMIT) publicApiCache.delete(publicApiCache.keys().next().value);
+        settle(entry);
+      }
+    }
+    return originalSend(body);
+  };
+  return next();
+});
 
 app.use("/api", async (req, res) => {
   try {
@@ -133,8 +213,8 @@ function servePage(file, scripts, decorate) {
       let html = pageCache.get(file);
       if (!html) {
         html = fs.readFileSync(path.join(__dirname, file), "utf8");
-        // Serve Lucide locally to prevent network timeouts when offline or CDN blocked.
-        html = html.split("https://unpkg.com/lucide@latest").join("/lucide.min.js").split("https://unpkg.com/lucide@0.542.0").join("/lucide.min.js");
+        // Pin third-party CDN script (supply-chain safety) instead of "@latest".
+        html = html.split("https://unpkg.com/lucide@latest").join("https://unpkg.com/lucide@0.542.0");
         // Staff bypass for maintenance mode and the 18+ fetch wrapper must load first (head), before the catalog fetch runs.
         if (file === "index.html") html = html.replace("<head>", '<head><script src="/maintenance-staff.js"></script><script src="/adult-filter.js"></script>');
         // Root-cause repair for the mobile header logo: index.html's stylesheet opens
@@ -143,6 +223,10 @@ function servePage(file, scripts, decorate) {
         // query and never applies below 800px. Close the block right before the
         // "Header branding" comment. No-op once index.html itself is fixed.
         if (file === "index.html") {
+          html = html.replace(
+            /(footer:before\{right:clamp\(0px,calc\(\(100vw - 1200px\)\/2\),90px\)\})(\r?\n\/\* Header branding: larger logo with no clipping \*\/)/,
+            "$1}$2"
+          );
           // SEO round 2: alt text, lazy loading, WebP (see seo-patches.js)
           html = patchIndexHtml(html);
         }
@@ -185,7 +269,13 @@ let heroJs = null;
 app.get("/hero-desktop.js", (req, res, next) => {
   try {
     if (heroJs === null) {
-      heroJs = patchScript("hero-desktop.js", fs.readFileSync(path.join(__dirname, "hero-desktop.js"), "utf8"));
+      heroJs = patchScript(
+        "hero-desktop.js",
+        fs
+          .readFileSync(path.join(__dirname, "hero-desktop.js"), "utf8")
+          .replace("max-width:1480px;padding-left:0;padding-right:0;box-sizing:border-box}", "max-width:1480px;box-sizing:border-box}")
+          .replace("z-index:5;background:rgba(255,255,255,.1)}", "z-index:5;opacity:0;pointer-events:none;background:rgba(255,255,255,.1)}")
+      );
     }
     res.set("Cache-Control", "no-cache");
     res.type("application/javascript").send(heroJs);
@@ -206,57 +296,18 @@ app.get("/home-discovery.js", (req, res, next) => {
   }
 });
 
-// Large admin uploads: the script needs the API origin, so it is served with it filled in.
-let directUploadJs = null;
-app.get("/admin-direct-upload.js", (req, res, next) => {
-  try {
-    if (directUploadJs === null) {
-      directUploadJs = fs
-        .readFileSync(path.join(__dirname, "admin-direct-upload.js"), "utf8")
-        .split("__PDI_BACKEND_ORIGIN__")
-        .join(backendUrl);
-    }
-    res.set("Cache-Control", "no-cache");
-    res.type("application/javascript").send(directUploadJs);
-  } catch (error) {
-    next();
-  }
-});
-
-// Staff surfaces stay separate from the public SPA.
-// The upgraded staff portal is the canonical admin experience so Manga Library,
-// bulk episode upload, analytics, moderation and team tools are available at /admin.
-const staffPortalScripts = ["/admin-direct-upload.js", "/admin-studios.js", "/admin-enhancements.js", "/admin-pro.js?v=1", "/admin-adult.js", "/admin-genres.js", "/admin-download.js"];
+// Staff surfaces are separate pages; keep them out of the public SPA fallback.
 app.get(["/admin", "/admin.html"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
-  servePage("admin-portal.html", staffPortalScripts)(req, res, next);
-});
-app.get(["/admin-portal", "/admin-portal.html"], (req, res, next) => {
-  res.set("Cache-Control", "no-store");
-  servePage("admin-portal.html", staffPortalScripts)(req, res, next);
-});
-// Keep the previous CMS available as a non-primary fallback; no source is deleted.
-app.get(["/admin-classic", "/admin-classic.html"], (req, res, next) => {
-  res.set("Cache-Control", "no-store");
-  servePage("admin.html", [])(req, res, next);
+  servePage("admin-portal.html", ["/admin-studios.js", "/admin-enhancements.js", "/admin-pro.js?v=1", "/admin-adult.js", "/admin-genres.js", "/admin-download.js"])(req, res, next);
 });
 app.get(["/editor", "/editor.html"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
-  servePage("editor.html", ["/admin-direct-upload.js", "/admin-adult.js", "/admin-download.js"])(req, res, next);
+  servePage("editor.html", ["/admin-adult.js", "/admin-download.js"])(req, res, next);
 });
 app.get(["/accept-invite", "/accept-invite.html"], (req, res) => {
   res.set("Cache-Control", "no-store");
   res.sendFile(path.join(__dirname, "accept-invite.html"));
-});
-
-app.get(["/favicon.ico"], (req, res) => {
-  res.sendFile(path.join(__dirname, "favicon.ico"));
-});
-app.get(["/logo.jpg", "/assets/logo.jpg"], (req, res) => {
-  res.sendFile(path.join(__dirname, "assets", "logo.jpg"));
-});
-app.get(["/logo.png", "/assets/logo.png"], (req, res) => {
-  res.sendFile(path.join(__dirname, "assets", "logo.png"));
 });
 
 // Do not expose server source / package files / source maps through static hosting.

@@ -30,8 +30,8 @@
     var movies = all.filter(function (a) { return String(a.type || '').toLowerCase() === 'movie'; });
     var rated = all.filter(function (a) { return Number.isFinite(Number(a.r)) && String(a.r) !== '—'; })
       .sort(function (a, b) { return Number(b.r) - Number(a.r); });
-    if (movies.length) extra += section('Anime Movies', '#/list/movies', cards(movies.slice(0, 7)));
-    if (rated.length) extra += section('Top Rated', '#/list/top-rated', cards(rated.slice(0, 7)));
+    if (movies.length) extra += section('Anime Movies', '#/list/movies', cards(movies.slice(0, 12)));
+    if (rated.length) extra += section('Top Rated', '#/list/top-rated', cards(rated.slice(0, 12)));
 
     var genreNames = [];
     all.forEach(function (a) {
