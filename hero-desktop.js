@@ -363,7 +363,8 @@
     var si = base.indexOf('<section><div class="sh"><h2>Studios</h2>'), studios = '';
     if (si >= 0) { var sj = base.indexOf('</section>', si); if (sj > si) studios = base.slice(si, sj + 10); }
     var g = A.filter(good), L = lists(g), out = heroHtml(g);
-    var continueMarkup = continueHtml();\n    if (continueMarkup) out += sec('Continue Watching', '#/watchlist', continueMarkup);
+    var continueMarkup = continueHtml();
+    if (continueMarkup) out += sec('Continue Watching', '#/watchlist', continueMarkup);
     var seen = key(g);
     var studioRows = Array.isArray(window.__primeHindiStudios) ? window.__primeHindiStudios : [];
     var originalStudios = studioRows.filter(function(s){return /chitravaaah|primordial dubbers india/i.test(s.name||'');});
