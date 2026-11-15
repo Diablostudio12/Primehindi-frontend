@@ -107,6 +107,40 @@
     'footer .fnp{right:max(24px,calc((100vw - 1480px)/2 + 24px))!important;bottom:0;height:min(calc(100% - 12px),420px)!important;width:auto;max-width:clamp(240px,24vw,380px)!important;object-fit:contain;object-position:bottom right}',
     'footer:before{right:max(0px,calc((100vw - 1480px)/2))!important}footer>p{max-width:1480px!important}}'
   ].join('');
+
+  css +=
+    '.pn-sh-actions{display:flex;align-items:center;gap:12px}.pn-carousel-controls{display:flex;gap:6px}' +
+    '.pn-carousel-controls button{width:32px;height:32px;border:1px solid var(--ln);border-radius:50%;background:var(--cd);color:var(--sv);font-size:20px;line-height:1;cursor:pointer;transition:background .2s,border-color .2s,color .2s}' +
+    '.pn-carousel-controls button:hover{background:var(--ac);border-color:var(--ac);color:#fff}' +
+    '.pn-continue-rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 0 12px}' +
+    '.pn-continue-rail::-webkit-scrollbar{display:none}' +
+    '.pn-continue-card{display:block;flex:0 0 clamp(250px,29vw,340px);min-width:0;scroll-snap-align:start;border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:var(--cd);transition:transform .22s,border-color .22s,box-shadow .22s}' +
+    '.pn-continue-art{position:relative;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(145deg,var(--cd),var(--bg))}' +
+    '.pn-continue-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}' +
+    '.pn-continue-fallback{position:absolute;inset:0;display:grid;place-items:center;font:800 58px Sora;color:var(--sv)}' +
+    '.pn-continue-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:rgba(47,107,255,.92);color:#fff;padding-left:3px;opacity:0;transition:opacity .2s}' +
+    '.pn-continue-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.28)}.pn-continue-progress i{display:block;height:100%;background:var(--ac)}' +
+    '.pn-continue-copy{display:grid;gap:4px;padding:11px 13px 12px}.pn-continue-copy strong{font:600 14px Sora,Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.pn-continue-copy small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn-continue-copy>span{display:flex;justify-content:space-between;gap:8px;color:var(--mu);font-size:11px;margin-top:3px}.pn-continue-copy>span b{color:var(--sv);font-weight:600}' +
+    '@media(hover:hover){.pn-continue-card:hover{transform:translateY(-3px);border-color:var(--ac);box-shadow:0 10px 26px rgba(0,0,0,.22)}.pn-continue-card:hover .pn-continue-art>img{transform:scale(1.04)}.pn-continue-card:hover .pn-continue-play{opacity:1}}' +
+    '.hs{height:min(590px,76vh);min-height:470px;margin-bottom:18px}' +
+    '.hs-sh{background:linear-gradient(90deg,var(--bg) 0%,rgba(10,13,20,.82) 38%,rgba(10,13,20,.16) 82%),linear-gradient(0deg,var(--bg) 2%,transparent 48%)}' +
+    '.hs-in{align-items:flex-end}.hs-l{max-width:690px}.hs-t{max-width:650px}' +
+    '.hs-g span{background:rgba(47,107,255,.12);border-color:rgba(47,107,255,.3);color:#c5d7ff}' +
+    '.hs-b a.s{background:rgba(17,22,34,.82);border:1px solid var(--ln);box-shadow:none}.hs-b a.s:hover{border-color:var(--ac)}' +
+    '.hs-b button{background:rgba(17,22,34,.82);border-color:var(--ln)}.hs-b button:hover{border-color:var(--ac)}' +
+    '.pn-sec{margin-top:28px}.pn-sh{margin-bottom:12px}.pn-sh h2{font-size:clamp(17px,2vw,20px);letter-spacing:-.02em}' +
+    '.pn-g .cd>.po{border-radius:12px}.pn-g .cd>p{font-size:13px;line-height:1.35;margin-top:8px}.pn-g .cd>small{display:block;line-height:1.35;margin-top:3px}' +
+    '.pn-g .cd .po:after{background:rgba(47,107,255,.92);box-shadow:0 8px 22px rgba(47,107,255,.25)}' +
+    '.ph-discovery-section{margin-top:28px}.ph-discovery-section .sh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}' +
+    '.ph-discovery-section .sh h2{font:700 clamp(17px,2vw,20px) Sora,Inter,sans-serif}' +
+    '.ph-discovery-section .ph-discovery-rib{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 0 12px}' +
+    '.ph-discovery-section .ph-discovery-rib::-webkit-scrollbar{display:none}' +
+    '.ph-discovery-section .ph-discovery-rib .cd{flex:0 0 150px;min-width:150px;scroll-snap-align:start}' +
+    '.ph-discovery-section .ph-discovery-rib .po{border-radius:12px;overflow:hidden}' +
+    '@media(min-width:800px){.ph-discovery-section .ph-discovery-rib .cd{flex-basis:176px;min-width:176px}}' +
+    '@media(max-width:699px){.hs{height:auto;min-height:510px;max-height:none;border-radius:16px;margin:0 0 18px}.hs-in{padding:0 22px 58px;align-items:flex-end}.hs-l{max-width:100%}.hs-t{font-size:clamp(27px,8vw,39px);-webkit-line-clamp:3}.hs-d{-webkit-line-clamp:3;font-size:13px}.hs-p{display:none}.hs-b{gap:8px}.hs-b a,.hs-b button{padding:10px 14px;font-size:12px}.hs-dots{left:20px;bottom:17px}.pn-sh-actions{gap:8px}.pn-carousel-controls{display:none}.pn-continue-card{flex-basis:min(82vw,310px)}.pn-continue-rail{margin-right:-18px;padding-right:18px}.ph-discovery-section .ph-discovery-rib{margin-right:-18px;padding-right:18px}}' +
+    '@media(prefers-reduced-motion:reduce){.pn-continue-card,.pn-continue-art>img,.pn-continue-play{transition:none!important}}';
   var style = document.createElement('style');
   style.id = 'pnPolishCss';
   style.textContent = css;
@@ -153,17 +187,112 @@
   }
   function key(l) { return l.slice(0, 14).map(function (a) { return a.i; }).sort().join(','); }
 
+  function readWatchHistory() {
+    try {
+      var rows = JSON.parse(localStorage.getItem('primeHindiWatchHistory') || '[]');
+      return Array.isArray(rows) ? rows : [];
+    } catch (e) { return []; }
+  }
+  function continueHtml() {
+    var rows = readWatchHistory().slice().sort(function (a, b) {
+      return (Date.parse(b.updatedAt || '') || 0) - (Date.parse(a.updatedAt || '') || 0);
+    });
+    var cards = [];
+    rows.forEach(function (h) {
+      var id = String(h.animeId || '');
+      var a = A.find(function (item) { return String(item.i) === id || String(item.slug || '') === id; });
+      if (!a || !good(a)) return;
+      var episode = Math.max(1, Number(h.episode) || 1);
+      var season = Math.max(1, Number(h.season) || 1);
+      var ep = (a.episodes || []).find(function (item) {
+        var n = Number(item.episodeNumber != null ? item.episodeNumber : item.episode_number) || 1;
+        var s = Number(item.seasonNumber != null ? item.seasonNumber : item.season_number) || 1;
+        return n === episode && s === season;
+      });
+      var position = Number(h.positionSeconds), duration = Number(h.durationSeconds);
+      var hasProgress = h.positionSeconds != null && h.durationSeconds != null && isFinite(position) && isFinite(duration) && duration > 0;
+      var percent = hasProgress ? Math.max(0, Math.min(100, position / duration * 100)) : 0;
+      if (hasProgress && percent >= 95) return;
+      var image = ep && (ep.thumbnail_url || ep.thumbnailUrl) || a.bannerUrl || a.posterUrl || '';
+      var episodeTitle = ep && ep.title ? ep.title : 'Episode ' + episode;
+      var meta = 'Season ' + season + ' · Episode ' + episode + ' · ' + episodeTitle;
+      cards.push(
+        '<a class="pn-continue-card" href="#/watch/' + encodeURIComponent(a.i) + '/' + episode + '/' + season + '">' +
+          '<div class="pn-continue-art">' +
+            (image ? '<img src="' + url(image) + '" alt="" loading="lazy" onerror="this.remove()">' : '<span class="pn-continue-fallback">' + esc((a.t || 'P').slice(0, 1)) + '</span>') +
+            '<span class="pn-continue-play" aria-hidden="true">&#9654;</span>' +
+            (hasProgress ? '<div class="pn-continue-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(percent) + '"><i style="width:' + percent.toFixed(1) + '%"></i></div>' : '') +
+          '</div>' +
+          '<div class="pn-continue-copy"><strong>' + esc(a.t) + '</strong><small>' + esc(meta) + '</small>' +
+            '<span>' + (hasProgress ? Math.round(percent) + '% watched' : 'Ready to resume') + '<b>Resume &#8594;</b></span></div>' +
+        '</a>'
+      );
+      if (cards.length >= 10) return;
+    });
+    return cards.length ? '<div class="pn-continue-rail">' + cards.join('') + '</div>' : '';
+  }
+  function bindProgressTracking() {
+    document.querySelectorAll('[data-custom-player] video').forEach(function (video) {
+      if (video.dataset.pnProgressBound) return;
+      video.dataset.pnProgressBound = '1';
+      var lastSaved = -5;
+      function saveProgress(ended) {
+        var match = location.hash.match(/^#\\/watch\\/([^/]+)\\/(\\d+)(?:\\/(\\d+))?/);
+        if (!match || !isFinite(video.duration) || video.duration <= 0 || !isFinite(video.currentTime)) return;
+        var animeId;
+        try { animeId = decodeURIComponent(match[1]); } catch (e) { animeId = match[1]; }
+        var episode = Number(match[2]) || 1, season = Number(match[3]) || 1;
+        var rows = readWatchHistory();
+        var index = rows.findIndex(function (row) {
+          return String(row.animeId) === String(animeId);
+        });
+        var row = index >= 0 ? rows.splice(index, 1)[0] : {};
+        var position = ended ? video.duration : video.currentTime;
+        Object.assign(row, {
+          animeId: animeId,
+          episode: episode,
+          season: season,
+          positionSeconds: Math.floor(position),
+          durationSeconds: Math.floor(video.duration),
+          progress: Math.max(0, Math.min(100, Math.round(position / video.duration * 100))),
+          updatedAt: new Date().toISOString()
+        });
+        rows.unshift(row);
+        try { localStorage.setItem('primeHindiWatchHistory', JSON.stringify(rows.slice(0, 50))); } catch (e) {}
+      }
+      video.addEventListener('timeupdate', function () {
+        if (video.currentTime - lastSaved < 5 && video.currentTime < video.duration - 2) return;
+        lastSaved = video.currentTime;
+        saveProgress(false);
+      });
+      video.addEventListener('pause', function () { saveProgress(false); });
+      video.addEventListener('ended', function () { saveProgress(true); });
+    });
+  }
+
   /* ---------- hero ---------- */
   function slideHtml(a, k) {
     var bg = a.bannerUrl || a.posterUrl, poster = a.posterUrl || a.bannerUrl;
+    var type = String(a.type || '').toLowerCase() === 'movie' ? 'MOVIE' : 'SERIES';
+    var badges = ['<span class="c">' + type + '</span>'];
+    if (a.s) badges.push('<span class="d">' + esc(a.s) + '</span>');
+    if (a.hindiDub) badges.push('<span class="a">HINDI DUB</span>');
+    else if (a.subtitles) badges.push('<span class="b">SUBTITLES</span>');
+    var meta = [];
+    if (Number(a.r) > 0) meta.push('<span>★ ' + esc(a.r) + '</span>');
+    if (a.y) meta.push('<span>' + esc(a.y) + '</span>');
+    if (Number(a.n) > 0) meta.push('<span>' + esc(a.n) + (type === 'MOVIE' ? ' episodes' : ' episodes') + '</span>');
     return '<article class="hs-sl' + (k === 0 ? ' on' : '') + '" data-anime-id="' + esc(a.i) + '" tabindex="0" role="button" aria-label="View details for ' + esc(a.t) + '" aria-haspopup="dialog" aria-hidden="' + (k === 0 ? 'false' : 'true') + '">' +
       '<div class="hs-bg" style="background-image:url(&quot;' + url(bg) + '&quot;)"></div><div class="hs-sh"></div>' +
       '<div class="hs-in"><div class="hs-l">' +
-      '<div class="hs-t">' + esc(a.t) + '</div>' +
-      '<div class="hs-g">' + (a.genres || [a.g]).slice(0,3).map(function(g){return '<span>' + esc(g) + '</span>';}).join('') + '</div>' +
-      '<div class="hs-m">' + (Number(a.r)>0?'<span>★ ' + esc(a.r) + '</span>':'') + (Number(a.n)>0?'<span>' + esc(a.n) + ' episodes</span>':'') + '<span>' + (a.hindiDub?'Hindi Dub':(a.subtitles?'Subtitles':'')) + '</span></div>' +
-      '<p class="hs-d">' + esc(syn(a) || 'Discover this anime on PrimeHindi.') + '</p>' +
-      '<div class="hs-b"><a class="p" data-hero-watch href="#/watch/' + encodeURIComponent(a.i) + '/1">&#9654; Watch Now</a><button type="button" data-wl data-anime-id="' + esc(a.i) + '">＋ Add to watchlist</button></div>' +
+      '<div class="hs-c">' + badges.join('') + '</div>' +
+      '<h1 class="hs-t">' + esc(a.t) + '</h1>' +
+      '<div class="hs-m">' + meta.join('') + (a.hindiDub ? '<span>Hindi</span>' : (a.subtitles ? '<span>Subtitles</span>' : '')) + '</div>' +
+      '<div class="hs-g">' + (a.genres || [a.g]).filter(Boolean).slice(0, 3).map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') + '</div>' +
+      '<p class="hs-d">' + esc(syn(a) || 'Discover this title on PrimeHindi.') + '</p>' +
+      '<div class="hs-b"><a class="p" data-hero-watch href="#/watch/' + encodeURIComponent(a.i) + '/1">&#9654; Watch Now</a>' +
+      '<a class="s" href="#/anime/' + encodeURIComponent(a.i) + '">More Info</a>' +
+      '<button type="button" data-wl data-anime-id="' + esc(a.i) + '">＋ Add to watchlist</button></div>' +
       '</div>' + (poster ? '<div class="hs-p" style="background-image:url(&quot;' + url(poster) + '&quot;)"></div>' : '') + '</div></article>';
   }
   function heroHtml(g) {
@@ -221,7 +350,11 @@
 
   /* ---------- home + "View all" ---------- */
   function sec(title, href, inner) {
-    return '<section class="pn-sec"><div class="pn-sh"><h2>' + title + '</h2><a href="' + href + '">View all &rsaquo;</a></div>' + inner + '</section>';
+    var hasRail = /class="(?:pn-g|ph-top10|pn-continue-rail)/.test(inner);
+    var controls = hasRail
+      ? '<div class="pn-carousel-controls"><button type="button" data-pn-scroll="-1" aria-label="Scroll left">&#8249;</button><button type="button" data-pn-scroll="1" aria-label="Scroll right">&#8250;</button></div>'
+      : '';
+    return '<section class="pn-sec"><div class="pn-sh"><h2>' + title + '</h2><div class="pn-sh-actions">' + controls + '<a href="' + href + '">View all &rsaquo;</a></div></div>' + inner + '</section>';
   }
   var origHome = V.home;
   V.home = function () {
@@ -229,7 +362,7 @@
     try { base = origHome.apply(this, arguments) || ''; } catch (e) { base = ''; }
     var si = base.indexOf('<section><div class="sh"><h2>Studios</h2>'), studios = '';
     if (si >= 0) { var sj = base.indexOf('</section>', si); if (sj > si) studios = base.slice(si, sj + 10); }
-    var g = A.filter(good), L = lists(g), out = heroHtml(g);
+    var g = A.filter(good), L = lists(g), out = heroHtml(g);\n    var continueMarkup = continueHtml();\n    if (continueMarkup) out += sec('Continue Watching', '#/watchlist', continueMarkup);
     var seen = key(g);
     var studioRows = Array.isArray(window.__primeHindiStudios) ? window.__primeHindiStudios : [];
     var originalStudios = studioRows.filter(function(s){return /chitravaaah|primordial dubbers india/i.test(s.name||'');});
@@ -243,21 +376,40 @@
     if(genres.length) out += sec('Explore by Genre', '#/categories', '<div class="ph-genre-grid">'+genres.slice(0,16).map(function(v,i){return '<a href="#/search" data-ph-genre="'+esc(v)+'" style="--genre:'+palette[i%palette.length]+'">'+esc(v)+'</a>';}).join('')+'</div>');
     var seasonal = window.PH_SEASONAL_BANNER;
     if(seasonal && seasonal.enabled && seasonal.title) out += '<a class="ph-seasonal" style="display:block" href="'+(seasonal.href||'#/browse')+'"><strong>'+esc(seasonal.title)+'</strong><span>'+esc(seasonal.subtitle||'Explore featured anime')+'</span></a>';
-    if (g.length) out += sec(L.trending.t, '#/list/trending', '<div class="pn-g">' + g.slice(0, 7).map(cd).join('') + '</div>');
+    if (g.length) out += sec(L.trending.t, '#/list/trending', '<div class="pn-g">' + g.slice(0, 7).map(catalogCard).join('') + '</div>');
     var ev = episodes().slice(0, 5);
     if (ev.length) out += sec(L.episodes.t, '#/list/episodes', '<div class="pn-g w">' + ev.map(epCard).join('') + '</div>');
     ['popular', 'airing', 'recent'].forEach(function (k) {
       var l = L[k].l;
       if (!l.length || key(l) === seen) return;
-      out += sec(L[k].t, '#/list/' + k, '<div class="pn-g">' + l.slice(0, 7).map(cd).join('') + '</div>');
+      out += sec(L[k].t, '#/list/' + k, '<div class="pn-g">' + l.slice(0, 7).map(catalogCard).join('') + '</div>');
     });
     return out || base;
   };
+  function catalogCard(a) {
+    var meta = [];
+    if (a.g) meta.push(a.g);
+    if (a.y) meta.push(String(a.y));
+    if (String(a.type || '').toLowerCase() === 'movie') meta.push('Movie');
+    else if (Number(a.n) > 0) meta.push(Number(a.n) + ' eps');
+    return cd(a).replace(/<small>[\\s\\S]*?<\\/small>/, '<small>' + esc(meta.join(' · ')) + '</small>');
+  }
   V.list = function (kind) {
-    var d = lists(A.filter(good))[kind];
-    if (!d) return '<a class="chip" href="#/">&larr; Home</a><h1 class="ph">Not found</h1>';
-    var items = d.eps ? episodes().map(epCard) : d.l.map(cd);
-    return '<a class="chip" href="#/">&larr; Home</a><h1 class="ph">' + d.t + '</h1>' +
+    var all = A.filter(good), d = null;
+    if (kind === 'movies') d = { t: 'Anime Movies', l: all.filter(function (a) { return String(a.type || '').toLowerCase() === 'movie'; }) };
+    else if (kind === 'top-rated') d = { t: 'Top Rated', l: all.filter(function (a) { return ratingOf(a) >= 0; }).sort(function (a, b) { return ratingOf(b) - ratingOf(a); }) };
+    else if (kind === 'recommended') {
+      var ids = [];
+      try { ids = JSON.parse(localStorage.getItem('primeHindiWatchlist') || '[]').map(function (x) { return String(typeof x === 'object' ? (x.id || x.animeId || x.i || x.slug) : x); }); } catch (e) {}
+      var seed = all.find(function (a) { return ids.indexOf(String(a.i)) >= 0 || ids.indexOf(String(a.slug || '')) >= 0; });
+      var genres = seed && (seed.genres || []).length ? seed.genres : [];
+      d = { t: 'Recommended For You', l: all.filter(function (a) {
+        return (!seed || String(a.i) !== String(seed.i)) && (!genres.length || (a.genres || []).some(function (g) { return genres.indexOf(g) >= 0; }));
+      }) };
+    } else d = lists(all)[kind];
+    if (!d) return '<a class="chip" href="#/">&#8592; Home</a><h1 class="ph">Not found</h1>';
+    var items = d.eps ? episodes().map(epCard) : d.l.map(catalogCard);
+    return '<a class="chip" href="#/">&#8592; Home</a><h1 class="ph">' + d.t + '</h1>' +
       (items.length ? '<div class="pn-all' + (d.eps ? ' w' : '') + '">' + items.join('') + '</div>' : '<p class="mu">Nothing here yet.</p>');
   };
   /* old slider re-rendered the whole hero every 5.5s; make it a no-op */
@@ -391,9 +543,18 @@
     if (e.key === 'Escape') closeHeroDialog();
   });
 
+  document.addEventListener('click', function (e) {
+    var button = e.target.closest && e.target.closest('[data-pn-scroll]');
+    if (!button) return;
+    var section = button.closest('.pn-sec,.ph-discovery-section');
+    var rail = section && section.querySelector('.pn-g,.ph-top10,.pn-continue-rail,.ph-discovery-rib');
+    if (!rail) return;
+    rail.scrollBy({ left: Number(button.dataset.pnScroll || 1) * Math.max(240, rail.clientWidth * 0.78), behavior: 'smooth' });
+  });
   function scan() {
     var r = document.querySelector('.hs');
     if (r) initHero(r);
+    bindProgressTracking();
     dockNotif();
   }
   var app = document.getElementById('app');
