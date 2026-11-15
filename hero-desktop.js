@@ -161,7 +161,7 @@
       '<div class="hs-in"><div class="hs-l">' +
       '<div class="hs-t">' + esc(a.t) + '</div>' +
       '<div class="hs-g">' + (a.genres || [a.g]).slice(0,3).map(function(g){return '<span>' + esc(g) + '</span>';}).join('') + '</div>' +
-      '<div class="hs-m">' + (Number(a.r)>0?'<span>★ ' + esc(a.r) + '</span>':'') + (Number(a.n)>0?'<span>' + esc(a.n) + ' episodes</span>':'') + '<span>' + (a.hindiDub?'Hindi Dub':(a.subtitles===true?'Subtitles':'')) + '</span></div>' +
+      '<div class="hs-m">' + (Number(a.r)>0?'<span>★ ' + esc(a.r) + '</span>':'') + (Number(a.n)>0?'<span>' + esc(a.n) + ' episodes</span>':'') + '<span>' + (a.hindiDub?'Hindi Dub':(a.subtitles?'Subtitles':'')) + '</span></div>' +
       '<p class="hs-d">' + esc(syn(a) || 'Discover this anime on PrimeHindi.') + '</p>' +
       '<div class="hs-b"><a class="p" data-hero-watch href="#/watch/' + encodeURIComponent(a.i) + '/1">&#9654; Watch Now</a><button type="button" data-wl data-anime-id="' + esc(a.i) + '">＋ Add to watchlist</button></div>' +
       '</div>' + (poster ? '<div class="hs-p" style="background-image:url(&quot;' + url(poster) + '&quot;)"></div>' : '') + '</div></article>';
