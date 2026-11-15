@@ -127,6 +127,7 @@
     '.hs-sh{background:linear-gradient(90deg,var(--bg) 0%,rgba(10,13,20,.82) 38%,rgba(10,13,20,.16) 82%),linear-gradient(0deg,var(--bg) 2%,transparent 48%)}' +
     '.hs-in{align-items:flex-end}.hs-l{max-width:690px}.hs-t{max-width:650px}' +
     '.hs-g span{background:rgba(47,107,255,.12);border-color:rgba(47,107,255,.3);color:#c5d7ff}' +
+    '.hs-b a.p{background:var(--ac);box-shadow:0 8px 24px rgba(47,107,255,.24)}.hs-b a.p:hover{background:var(--ac);filter:brightness(1.08)}' +
     '.hs-b a.s{background:rgba(17,22,34,.82);border:1px solid var(--ln);box-shadow:none}.hs-b a.s:hover{border-color:var(--ac)}' +
     '.hs-b button{background:rgba(17,22,34,.82);border-color:var(--ln)}.hs-b button:hover{border-color:var(--ac)}' +
     '.pn-sec{margin-top:28px}.pn-sh{margin-bottom:12px}.pn-sh h2{font-size:clamp(17px,2vw,20px);letter-spacing:-.02em}' +
@@ -370,7 +371,7 @@
     var originalStudios = studioRows.filter(function(s){return /chitravaaah|primordial dubbers india/i.test(s.name||'');});
     if (originalStudios.length) out += sec('Only on PrimeHindi · Hindi Dub Originals', '#/studio/'+encodeURIComponent(originalStudios[0].slug), '<div class="ph-original-grid">' + originalStudios.map(function(s){var titles=g.filter(function(a){return String(a.studioName||'').toLowerCase()===String(s.name||'').toLowerCase();});return '<a class="ph-original" href="#/studio/'+encodeURIComponent(s.slug)+'"><div class="ph-original-art">'+(s.logo_url?'<img src="'+url(s.logo_url)+'" alt="'+esc(s.name)+'" loading="lazy">':'<b>'+esc(s.name)+'</b>')+'</div><div><strong>'+esc(s.name)+'</strong><small>'+titles.length+' Hindi dub '+(titles.length===1?'title':'titles')+'</small></div></a>';}).join('')+'</div>');
     var top10 = g.slice(0,10);
-    if(top10.length) out += sec('Top 10 on PrimeHindi', '#/list/trending', '<div class="ph-top10">'+top10.map(function(a,i){return '<div class="ph-top10-card"><b>'+(i+1)+'</b>'+cd(a)+'</div>';}).join('')+'</div>');
+    if(top10.length) out += sec('Top 10 on PrimeHindi', '#/list/trending', '<div class="ph-top10">'+top10.map(function(a,i){return '<div class="ph-top10-card"><b>'+(i+1)+'</b>'+catalogCard(a)+'</div>';}).join('')+'</div>');
     var binge = g.filter(function(a){return /completed|complete|finished/i.test(a.s||'') && (Number(a.n)===12 || Number(a.n)===13);});
     if(binge.length) out += sec('Binge-ready', '#/list/recent', '<div class="pn-g">'+binge.slice(0,10).map(cd).join('')+'</div>');
     var genres = []; g.forEach(function(a){(a.genres||[a.g]).forEach(function(v){if(v&&genres.indexOf(v)<0)genres.push(v);});});
