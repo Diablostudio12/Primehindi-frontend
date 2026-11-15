@@ -13,10 +13,13 @@
     var poster = a.posterUrl
       ? '<img src="' + esc(a.posterUrl) + '" alt="' + esc(a.t) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0" onerror="this.remove()">'
       : '<b>' + esc((a.t || '?').slice(0, 1)) + '</b>';
-    return '<a class="cd" href="#/anime/' + encodeURIComponent(a.i) + '"><div class="po" style="--a:' + esc(a.c && a.c[0] || '#3675ff') + ';--b:' + esc(a.c && a.c[1] || '#111622') + '">' + poster + '<i>★ ' + esc(a.r || '—') + '</i></div><p>' + esc(a.t) + '</p><small>' + esc((a.genres || [a.g || 'Anime']).slice(0, 2).join(' · ')) + '</small></a>';
+    var meta = (a.genres || [a.g || 'Anime']).slice(0, 2);
+    if (a.y) meta.push(String(a.y));
+    if (String(a.type || '').toLowerCase() === 'movie') meta.push('Movie');
+    return '<a class="cd" href="#/anime/' + encodeURIComponent(a.i) + '"><div class="po" style="--a:' + esc(a.c && a.c[0] || '#3675ff') + ';--b:' + esc(a.c && a.c[1] || '#111622') + '">' + poster + '<i>★ ' + esc(a.r || '—') + '</i></div><p>' + esc(a.t) + '</p><small>' + esc(meta.join(' · ')) + '</small></a>';
   };
   var section = function (title, href, body) {
-    return '<section class="ph-discovery-section"><div class="sh"><h2>' + esc(title) + '</h2><a href="' + href + '">View all ›</a></div>' + body + '</section>';
+    return '<section class="ph-discovery-section"><div class="sh"><h2>' + esc(title) + '</h2><div class="pn-sh-actions"><div class="pn-carousel-controls"><button type="button" data-pn-scroll="-1" aria-label="Scroll left">&#8249;</button><button type="button" data-pn-scroll="1" aria-label="Scroll right">&#8250;</button></div><a href="' + href + '">View all ›</a></div></div>' + body + '</section>';
   };
   var cards = function (items) {
     return '<div class="rib ph-discovery-rib">' + items.map(card).join('') + '</div>';
@@ -46,7 +49,7 @@
       var recommendations = all.filter(function (a) {
         return (!seed || String(a.i) !== String(seed.i)) && (!preferred.length || (a.genres || []).some(function (g) { return preferred.indexOf(g) !== -1; }));
       }).slice(0, 12);
-      if (recommendations.length) extra += section('Recommended For You', '#/browse', cards(recommendations));
+      if (recommendations.length) extra += section('Recommended For You', '#/list/recommended', cards(recommendations));
     }
     if (!extra) return base;
     var footerIndex = base.lastIndexOf('</section>');
