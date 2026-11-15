@@ -63,14 +63,7 @@
     var genre = link.getAttribute('data-ph-genre');
     if (!genre) return;
     event.preventDefault();
-    location.hash = '#/search';
-    window.setTimeout(function () {
-      var q = document.getElementById('q');
-      if (q) {
-        q.value = genre;
-        q.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-    }, 100);
+    location.hash = '#/search/' + encodeURIComponent(genre);
   });
   /* The main SPA may have rendered once before this late-loaded enhancement arrived. */
   if (typeof route === 'function' && (!location.hash || location.hash === '#' || location.hash.indexOf('#/home') === 0)) route();
