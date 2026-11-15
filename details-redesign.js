@@ -47,6 +47,8 @@
     if (a.y) chips.push('<span class="dx-chip">&#128197; ' + esc(a.y) + '</span>');
     if (a.s) chips.push('<span class="dx-chip">' + esc(a.s) + '</span>');
     chips.push('<span class="dx-chip">' + esc(a.n || 0) + ' episodes</span>');
+    if (a.hindiDub) chips.push('<span class="dx-chip">HINDI DUB</span>');
+    if (a.subtitles === true) chips.push('<span class="dx-chip">SUB</span>');
     if (a.studioName) chips.push('<span class="dx-chip">' + esc(a.studioName) + '</span>');
     var genres = (Array.isArray(a.genres) && a.genres.length ? a.genres : (a.g ? [a.g] : []));
     var desc = String(a.description || (typeof SY !== 'undefined' ? SY : '') || '');
