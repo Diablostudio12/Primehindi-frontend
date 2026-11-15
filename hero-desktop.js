@@ -237,7 +237,7 @@
       video.dataset.pnProgressBound = '1';
       var lastSaved = -5;
       function saveProgress(ended) {
-        var match = location.hash.match(/^#\\/watch\\/([^/]+)\\/(\\d+)(?:\\/(\\d+))?/);
+        var match = location.hash.match(/^#\/watch\/([^/]+)\/(\d+)(?:\/(\d+))?/);
         if (!match || !isFinite(video.duration) || video.duration <= 0 || !isFinite(video.currentTime)) return;
         var animeId;
         try { animeId = decodeURIComponent(match[1]); } catch (e) { animeId = match[1]; }
@@ -362,7 +362,8 @@
     try { base = origHome.apply(this, arguments) || ''; } catch (e) { base = ''; }
     var si = base.indexOf('<section><div class="sh"><h2>Studios</h2>'), studios = '';
     if (si >= 0) { var sj = base.indexOf('</section>', si); if (sj > si) studios = base.slice(si, sj + 10); }
-    var g = A.filter(good), L = lists(g), out = heroHtml(g);\n    var continueMarkup = continueHtml();\n    if (continueMarkup) out += sec('Continue Watching', '#/watchlist', continueMarkup);
+    var g = A.filter(good), L = lists(g), out = heroHtml(g);
+    var continueMarkup = continueHtml();\n    if (continueMarkup) out += sec('Continue Watching', '#/watchlist', continueMarkup);
     var seen = key(g);
     var studioRows = Array.isArray(window.__primeHindiStudios) ? window.__primeHindiStudios : [];
     var originalStudios = studioRows.filter(function(s){return /chitravaaah|primordial dubbers india/i.test(s.name||'');});
@@ -392,7 +393,7 @@
     if (a.y) meta.push(String(a.y));
     if (String(a.type || '').toLowerCase() === 'movie') meta.push('Movie');
     else if (Number(a.n) > 0) meta.push(Number(a.n) + ' eps');
-    return cd(a).replace(/<small>[\\s\\S]*?<\\/small>/, '<small>' + esc(meta.join(' · ')) + '</small>');
+    return cd(a).replace(/<small>[\s\S]*?<\/small>/, '<small>' + esc(meta.join(' · ')) + '</small>');
   }
   V.list = function (kind) {
     var all = A.filter(good), d = null;
