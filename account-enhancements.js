@@ -16,7 +16,7 @@
     const name = user.display_name || user.displayName || 'My Profile';
     if (!signedIn) {
       button.href = '#/signin';
-      button.classList.remove('account-signed-in');
+      button.classList.remove('account-signed-in', 'has-photo');
       button.textContent = 'Sign in';
       const logout = document.getElementById('accountLogoutBtn');
       if (logout) logout.remove();
@@ -29,6 +29,7 @@
     button.setAttribute('aria-label', 'Profile: ' + name);
     button.title = name;
     const photo = user.avatar_url || user.avatarUrl || user.profile_photo_url || '';
+    button.classList.toggle('has-photo', !!photo);
     button.innerHTML = (photo ? '<img class="ph-header-avatar-img" src="' + escapeText(photo) + '" alt="">' : '<span class="ph-header-avatar" style="--avatar-color:' + color + '">' + escapeText(letter) + '</span>') + '<span class="ph-header-account-name">' + escapeText(name) + '</span>';
     const avatarImage = button.querySelector('.ph-header-avatar-img');
     if (avatarImage) avatarImage.addEventListener('error', () => {
@@ -36,6 +37,7 @@
       fallback.className = 'ph-header-avatar';
       fallback.style.setProperty('--avatar-color', color);
       fallback.textContent = letter;
+      button.classList.remove('has-photo');
       avatarImage.replaceWith(fallback);
     }, { once: true });
     let logout = document.getElementById('accountLogoutBtn');
@@ -107,6 +109,9 @@
   style.textContent = `
     header #accountBtn.account-signed-in{display:inline-flex;align-items:center;gap:8px;max-width:min(220px,34vw);padding:5px 10px 5px 6px}
     .ph-header-avatar-img{display:block;flex:none;width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid #ffffff35;box-shadow:0 3px 12px #0004}.ph-header-avatar{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--avatar-color,#2F6BFF);color:#fff;font:800 14px/1 Sora,Inter,sans-serif;border:1px solid #ffffff35;box-shadow:0 3px 12px #0004}
+    header #accountBtn.account-signed-in.has-photo{width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;flex:0 0 42px!important;padding:0!important;gap:0!important;border-radius:50%!important;overflow:hidden!important;background:transparent!important;border:0!important;box-shadow:none!important}
+    header #accountBtn.account-signed-in.has-photo .ph-header-avatar-img{display:block;width:100%;height:100%;flex:none;object-fit:cover;border:0;border-radius:50%;box-shadow:none}
+    header #accountBtn.account-signed-in.has-photo .ph-header-account-name{display:none}
     .ph-header-account-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
     .ph-header-logout{flex:none;width:36px;height:38px;border:1px solid var(--ln);border-radius:11px;color:var(--sv);background:var(--cd)}
     .ph-header-logout:hover{color:#fff;border-color:var(--ac);background:#17294a}
@@ -121,6 +126,7 @@
     .ph-watch-stats-grid article>strong{font:800 clamp(20px,4vw,27px)/1.1 Sora,Inter,sans-serif;color:#fff;overflow-wrap:anywhere}
     .ph-watch-stats-grid article>small{font-size:9px;line-height:1.35}
     @media(max-width:430px){header #accountBtn.account-signed-in{gap:6px;padding:4px 7px 4px 4px;max-width:38vw}header #accountBtn .ph-header-avatar,header #accountBtn .ph-header-avatar-img{width:30px;height:30px}header #accountBtn .ph-header-account-name{max-width:23vw;font-size:11px}.ph-header-logout{width:32px;height:34px}.ph-watch-stats{padding:13px;border-radius:16px}.ph-watch-stats-grid{gap:6px}.ph-watch-stats-grid article{padding:10px 7px}.ph-watch-stats-grid article>span{font-size:9px}.ph-watch-stats-grid article>small{font-size:8px}}
+    @media(max-width:390px){header #accountBtn.account-signed-in.has-photo{width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;flex-basis:36px!important}}
   `;
   document.head.appendChild(style);
   const app = document.getElementById('app');
