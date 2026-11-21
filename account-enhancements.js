@@ -29,7 +29,15 @@
     button.setAttribute('aria-label', 'Profile: ' + name);
     button.title = name;
     const photo = user.avatar_url || user.avatarUrl || user.profile_photo_url || '';
-    button.innerHTML = (photo ? '<img class="ph-header-avatar-img" src="' + escapeText(photo) + '" alt="" onerror="this.remove()">' : '<span class="ph-header-avatar" style="--avatar-color:' + color + '">' + escapeText(letter) + '</span>') + '<span class="ph-header-account-name">' + escapeText(name) + '</span>';
+    button.innerHTML = (photo ? '<img class="ph-header-avatar-img" src="' + escapeText(photo) + '" alt="">' : '<span class="ph-header-avatar" style="--avatar-color:' + color + '">' + escapeText(letter) + '</span>') + '<span class="ph-header-account-name">' + escapeText(name) + '</span>';
+    const avatarImage = button.querySelector('.ph-header-avatar-img');
+    if (avatarImage) avatarImage.addEventListener('error', () => {
+      const fallback = document.createElement('span');
+      fallback.className = 'ph-header-avatar';
+      fallback.style.setProperty('--avatar-color', color);
+      fallback.textContent = letter;
+      avatarImage.replaceWith(fallback);
+    }, { once: true });
     let logout = document.getElementById('accountLogoutBtn');
     if (!logout) {
       logout = document.createElement('button');
