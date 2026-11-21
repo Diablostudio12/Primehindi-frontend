@@ -111,6 +111,7 @@
     .ph-header-avatar-img{display:block;flex:none;width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid #ffffff35;box-shadow:0 3px 12px #0004}.ph-header-avatar{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--avatar-color,#2F6BFF);color:#fff;font:800 14px/1 Sora,Inter,sans-serif;border:1px solid #ffffff35;box-shadow:0 3px 12px #0004}
     header #accountBtn.account-signed-in.has-photo{width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;flex:0 0 42px!important;padding:0!important;gap:0!important;border-radius:50%!important;overflow:hidden!important;background:transparent!important;border:0!important;box-shadow:none!important}
     header #accountBtn.account-signed-in.has-photo .ph-header-avatar-img{display:block;width:100%;height:100%;flex:none;object-fit:cover;border:0;border-radius:50%;box-shadow:none}
+    header #accountBtn.account-signed-in.has-photo .ph-header-account-name{display:none}
     .ph-header-account-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
     .ph-header-logout{flex:none;width:36px;height:38px;border:1px solid var(--ln);border-radius:11px;color:var(--sv);background:var(--cd)}
     .ph-header-logout:hover{color:#fff;border-color:var(--ac);background:#17294a}
