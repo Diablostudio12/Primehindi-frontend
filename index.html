@@ -416,7 +416,7 @@ if(selectedAvatarFile){
 const formData=new FormData();formData.append('avatar',selectedAvatarFile,selectedAvatarFile.name);
 const upload=await fetch('/api/me/avatar',{method:'POST',headers:{Authorization:'Bearer '+currentToken},body:formData});
 const uploaded=await upload.json().catch(()=>({}));if(!upload.ok)throw new Error(uploaded.error||'Profile picture upload failed');
-Object.assign(saved,uploaded,{avatarUrl:uploaded.avatar_url||uploaded.avatarUrl});delete saved.pendingAvatar;localStorage.setItem('pdi_stream_user',JSON.stringify(saved));
+Object.assign(saved,uploaded,{avatarUrl:uploaded.avatar_url||uploaded.avatarUrl});delete saved.pendingAvatar;localStorage.setItem('pdi_stream_user',JSON.stringify(saved));document.dispatchEvent(new Event('prime-hindi-account-changed'));
 if(avatarPreviewUrl)URL.revokeObjectURL(avatarPreviewUrl);avatarPreviewUrl='';selectedAvatarFile=null;photo.value='';showAvatar(saved.avatar_url||saved.avatarUrl||'');
 }
 const res=await fetch('/api/me',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+currentToken},body:JSON.stringify({displayName:name})});
