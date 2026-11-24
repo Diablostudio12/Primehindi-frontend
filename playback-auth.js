@@ -9,14 +9,26 @@
   function currentWatch() {
     const parts = String(location.hash || '').replace(/^#\/?/, '').split('/');
     if (parts[0] !== 'watch' || !parts[1] || !parts[2]) return null;
-    return { animeId: decodeURIComponent(parts[1]), episodeNumber: Number(parts[2]) || 1 };
+    return {
+      animeId: decodeURIComponent(parts[1]),
+      episodeNumber: Number(parts[2]) || 1,
+      seasonNumber: Number(parts[3]) || 0
+    };
   }
 
   function findEpisode(watch) {
     const catalog = typeof A !== 'undefined' && Array.isArray(A) ? A : [];
     const anime = catalog.find(x => String(x.i) === String(watch.animeId)) || null;
     if (!anime || !Array.isArray(anime.episodes)) return null;
-    return anime.episodes.find(e => Number(e.episodeNumber ?? e.episode_number) === watch.episodeNumber) || null;
+    const selectedId = document.querySelector('[data-report-video]')?.dataset.episodeId;
+    if (selectedId) {
+      const selected = anime.episodes.find(e => String(e.id) === String(selectedId));
+      if (selected) return selected;
+    }
+    return anime.episodes.find(e =>
+      Number(e.episodeNumber ?? e.episode_number) === watch.episodeNumber &&
+      (!watch.seasonNumber || Number(e.seasonNumber ?? e.season_number ?? 1) === watch.seasonNumber)
+    ) || null;
   }
 
   function sendToSignIn() {
@@ -72,6 +84,8 @@
       const raw = String(data.videoUrl);
       const provider = raw.startsWith('__PDI_PROVIDER__:');
       player.querySelector('.mu')?.remove();
+      player.querySelector('img')?.remove();
+      player.querySelectorAll('video,iframe,.custom-video-wrap').forEach(node => node.remove());
       player.insertAdjacentHTML('afterbegin', streamMarkup(raw.replace(/^__PDI_(?:PROVIDER|CUSTOM)__:/, ''), provider ? 'provider' : 'custom'));
       player.dataset.authLoaded = '1';
       initStreamPlayers();
