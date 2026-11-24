@@ -13,7 +13,8 @@
   }
 
   function findEpisode(watch) {
-    const anime = Array.isArray(window.A) ? window.A.find(x => String(x.i) === String(watch.animeId)) : null;
+    const catalog = typeof A !== 'undefined' && Array.isArray(A) ? A : [];
+    const anime = catalog.find(x => String(x.i) === String(watch.animeId)) || null;
     if (!anime || !Array.isArray(anime.episodes)) return null;
     return anime.episodes.find(e => Number(e.episodeNumber ?? e.episode_number) === watch.episodeNumber) || null;
   }
