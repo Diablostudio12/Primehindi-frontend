@@ -73,7 +73,15 @@ export function createSeo({ backendUrl, secret }) {
     return cache;
   }
 
-  const baseUrl = (req) => (process.env.SITE_URL || req.protocol + "://" + req.get("host")).replace(/\/+$/, "");
+  const baseUrl = (req) => {
+    if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, "");
+    const rawHost = req.get("x-forwarded-host") || req.get("host") || "";
+    const cleanHost = (/^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|127\.|localhost)/i.test(rawHost) || !rawHost)
+      ? "primehindi.ample.run"
+      : rawHost.split(",")[0].trim();
+    const proto = req.get("x-forwarded-proto") || req.protocol || "https";
+    return (proto + "://" + cleanHost).replace(/\/+$/, "");
+  };
   const animeSlug = (x) => x.slug || slugify(x.title) || "anime";
   const absolute = (u, base) => {
     if (!u) return "";

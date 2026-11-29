@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /editor
+Disallow: /accept-invite
+
+Sitemap: https://primehindi.ample.run/sitemap.xml
+Sitemap: https://primehindi.primehindi.workers.dev/sitemap.xml
