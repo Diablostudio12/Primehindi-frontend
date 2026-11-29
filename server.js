@@ -14,7 +14,7 @@ app.set("trust proxy", 1);
 const port = process.env.PORT || 3000;
 const backendUrl =
   process.env.BACKEND_URL ||
-  "https://primordial-streaming-backend-production.up.railway.app";
+  "https://xp5z9szktgtf.ample.run";
 const PROXY_SECRET = process.env.PROXY_SHARED_SECRET || "";
 const MAX_BODY = 9 * 1024 * 1024;
 const seo = createSeo({ backendUrl, secret: PROXY_SECRET });
