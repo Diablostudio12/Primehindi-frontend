@@ -179,12 +179,16 @@ app.use("/api", async (req, res) => {
       body = Buffer.concat(chunks);
     }
 
+    // Anime-bot extraction can legitimately take up to 150 seconds; keep the
+    // proxy open slightly longer for that one endpoint. Other API calls stay at 30s.
+    const requestPath = req.originalUrl.split("?")[0];
+    const timeoutMs = requestPath === "/api/admin/bulk-episode-import" ? 180000 : 30000;
     const response = await fetch(target, {
       method: req.method,
       headers,
       body,
       redirect: "manual",
-      signal: AbortSignal.timeout(30000)
+      signal: AbortSignal.timeout(timeoutMs)
     });
 
     res.status(response.status);
