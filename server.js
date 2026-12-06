@@ -301,7 +301,7 @@ app.get("/home-discovery.js", (req, res, next) => {
 // Staff surfaces are separate pages; keep them out of the public SPA fallback.
 app.get(["/admin", "/admin.html"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
-  servePage("admin-portal.html", ["/admin-studios.js", "/admin-enhancements.js", "/admin-pro.js?v=1", "/admin-adult.js", "/admin-genres.js", "/admin-download.js"])(req, res, next);
+  servePage("admin-portal.html", ["/admin-studios.js", "/admin-enhancements.js", "/admin-pro.js?v=1", "/admin-adult.js", "/admin-genres.js", "/admin-download.js", "/admin-insights.js"])(req, res, next);
 });
 app.get(["/editor", "/editor.html"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
