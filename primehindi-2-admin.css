@@ -1,0 +1,28 @@
+
+.brandLogo{width:74px;height:48px;object-fit:contain;flex:none}.brand small{display:block;font:700 9px/1.2 Inter,system-ui,sans-serif;letter-spacing:.16em;color:#9aa7b8;margin-top:4px}.brandMark{display:none!important}
+:root{--ph2-admin-bg:#0b111b;--ph2-admin-surface:#111a27;--ph2-admin-surface2:#172333;--ph2-admin-line:#29384b;--ph2-admin-text:#f2f5f8;--ph2-admin-muted:#9aa7b8;--ph2-admin-accent:#78a7f5}
+html,body{background:var(--ph2-admin-bg)!important;color:var(--ph2-admin-text)!important;font-family:Inter,system-ui,sans-serif!important}
+h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif!important;letter-spacing:-.02em}
+.login{background:var(--ph2-admin-surface)!important;border:1px solid var(--ph2-admin-line)!important;border-radius:14px!important;box-shadow:none!important}
+.app{background:var(--ph2-admin-bg)!important}
+.sidebar{background:#0d1622!important;border-right:1px solid var(--ph2-admin-line)!important}
+.sidebar .brand{border-bottom:1px solid var(--ph2-admin-line)!important}
+.sidebar nav button,.sidebar button[data-tab]{border-radius:8px!important;color:#b9c5d4!important}
+.sidebar nav button.active,.sidebar button[data-tab].active{background:#1b2b40!important;color:#fff!important;border:1px solid #334a65!important}
+.sidebar nav button:hover{background:#172536!important}
+.topbar{background:var(--ph2-admin-bg)!important;border-bottom:1px solid var(--ph2-admin-line)!important}
+.card,.panel,.stat,.statCard,.box,.modal,.modalBox{background:var(--ph2-admin-surface)!important;border:1px solid var(--ph2-admin-line)!important;box-shadow:none!important;border-radius:11px!important}
+.btn{background:#4e87e8!important;border:1px solid #4e87e8!important;border-radius:8px!important;box-shadow:none!important;color:#fff!important}
+.btn:hover{background:#6597e8!important;box-shadow:none!important}
+.btn.secondary,.btn.outline{background:#152131!important;border-color:var(--ph2-admin-line)!important;color:#dce4ef!important}
+input,select,textarea,.search{background:#101a27!important;border:1px solid var(--ph2-admin-line)!important;border-radius:8px!important;color:var(--ph2-admin-text)!important}
+table{border-collapse:separate!important;border-spacing:0!important}
+th{background:#152131!important;color:#bdc9d8!important;font-size:10px!important;letter-spacing:.08em!important}
+td,th{border-color:var(--ph2-admin-line)!important}
+tr:hover td{background:#152131!important}
+.badge{box-shadow:none!important;border-radius:5px!important}
+.modalBackdrop{background:#02060bbd!important}
+.modal{border-radius:13px!important}
+.toolbar{gap:8px!important}
+@media(max-width:700px){.sidebar{background:#0d1622!important}.topbar{padding:14px!important}.content,.mainContent{padding:14px!important}.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}table{display:block;overflow-x:auto;max-width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
