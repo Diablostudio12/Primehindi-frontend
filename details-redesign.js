@@ -46,7 +46,8 @@
     if (a.r && a.r !== '\u2014') chips.push('<span class="dx-chip">&#9733; ' + esc(a.r) + '</span>');
     if (a.y) chips.push('<span class="dx-chip">&#128197; ' + esc(a.y) + '</span>');
     if (a.s) chips.push('<span class="dx-chip">' + esc(a.s) + '</span>');
-    chips.push('<span class="dx-chip">' + esc(a.n || 0) + ' episodes</span>');
+    if (String(a.type || '').toLowerCase() === 'movie') chips.push('<span class="dx-chip">Movie</span>');
+    else chips.push('<span class="dx-chip">' + esc(a.n || 0) + ' episodes</span>');
     if (a.hindiDub) chips.push('<span class="dx-chip">HINDI DUB</span>');
     if (a.subtitles === true) chips.push('<span class="dx-chip">SUB</span>');
     if (a.studioName) chips.push('<span class="dx-chip">' + esc(a.studioName) + '</span>');
@@ -59,7 +60,7 @@
       '<h1>' + esc(title) + '</h1>' +
       (a.altTitle ? '<p class="dx-alt">' + esc(a.altTitle) + '</p>' : '') +
       '<div class="dx-chips">' + chips.join('') + '</div>' +
-      '<div class="dx-actions"><a class="btn" href="#/watch/' + a.i + '/1">&#9654; Watch now</a> <button class="btn g" data-wl>+ Add to watchlist</button></div>' +
+      '<div class="dx-actions"><a class="btn" href="#/watch/' + a.i + '/1">&#9654; ' + (String(a.type || '').toLowerCase() === 'movie' ? 'Watch Movie' : 'Watch now') + '</a> <button class="btn g" data-wl>+ Add to watchlist</button></div>' +
       '<div class="dx-card"><h2><i>&#127908;</i> Overview</h2>' +
       '<p class="dx-ov' + (long ? ' long' : '') + '">' + esc(desc) + '</p>' +
       (long ? '<button class="dx-more" type="button" data-dx-more>Read More</button>' : '') +

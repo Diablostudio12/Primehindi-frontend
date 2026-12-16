@@ -1,4 +1,4 @@
 version = 1
 
-[services.workspace]
+[services.primehindi-frontend]
 database = "none"

@@ -12,9 +12,7 @@ const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 const port = process.env.PORT || 3000;
-const backendUrl =
-  process.env.BACKEND_URL ||
-  "https://primordial-streaming-backend-production.up.railway.app";
+const backendUrl = process.env.BACKEND_URL || "https://xp5z9szktgtf.ample.run";
 const PROXY_SECRET = process.env.PROXY_SHARED_SECRET || "";
 const MAX_BODY = 9 * 1024 * 1024;
 const seo = createSeo({ backendUrl, secret: PROXY_SECRET });
@@ -254,7 +252,7 @@ function servePage(file, scripts, decorate) {
     }
   };
 }
-const homePage = servePage("index.html", ["/studios.js", "/details-redesign.js", "/hero-desktop.js", "/watch-panel.js", "/home-discovery.js", "/download-button.js", "/seo-enhance.js", "/gamify.js", "/community.js"], seo.decorate);
+const homePage = servePage("index.html", ["/studios.js", "/details-redesign.js", "/hero-desktop.js", "/trending-wheel.js", "/home-fixes.js", "/watch-panel.js", "/home-discovery.js", "/download-button.js", "/seo-enhance.js", "/gamify.js", "/community.js"], seo.decorate);
 
 // Real, indexable paths for the hash-routed SPA (a tiny inline script in the page maps them to #/ routes).
 app.get(["/", "/index.html", "/anime/:id", "/anime/:id/:slug", "/watch/:id", "/watch/:id/:ep"], homePage);

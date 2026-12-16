@@ -1,7 +1,8 @@
 (function () {
-  // Fast-dismissing preloader: once catalog is ready, fade out smoothly.
-  var MIN_TIME = 250;
-  var MAX_TIME = 6000;
+  // Load the admin-selected logo first, then use the repository logo as a
+  // same-origin fallback. Never expose a broken-image icon or alt text.
+  var MIN_TIME = 1300;
+  var MAX_TIME = 15000;
 
   var css = '' +
     '#ph-preloader{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;' +
@@ -65,26 +66,26 @@
     candidate.src = logoCandidates[index];
   }
 
-  var cachedLogo = null;
-  try { cachedLogo = localStorage.getItem('ph_branding_logo'); } catch(e) {}
-  if (cachedLogo) addLogoCandidate(cachedLogo);
-  addLogoCandidate('/logo.png');
-  addLogoCandidate('/logo.jpg');
-  addLogoCandidate('/app-icon.svg');
-  tryLogo(0);
-
-  fetch('/api/branding')
+  // Same-origin API avoids the obsolete Netlify backend URL previously used
+  // by the preloader. The branding endpoint remains the source of truth.
+  fetch('/api/branding', { cache: 'no-store' })
     .then(function (response) {
       if (!response.ok) throw new Error('Branding request failed');
       return response.json();
     })
     .then(function (data) {
-      if (data && typeof data.logoUrl === 'string') {
-        try { localStorage.setItem('ph_branding_logo', data.logoUrl); } catch(e) {}
-        addLogoCandidate(data.logoUrl);
-      }
+      if (data && typeof data.logoUrl === 'string') addLogoCandidate(data.logoUrl);
+      addLogoCandidate('/logo.png');
+      addLogoCandidate('/logo.jpg');
+      addLogoCandidate('/app-icon.svg');
+      tryLogo(0);
     })
-    .catch(function () {});
+    .catch(function () {
+      addLogoCandidate('/logo.png');
+      addLogoCandidate('/logo.jpg');
+      addLogoCandidate('/app-icon.svg');
+      tryLogo(0);
+    });
 
   document.documentElement.classList.add('ph-lock');
 
@@ -114,16 +115,13 @@
   }
 
   function check() {
-    if (!done && (loaded || document.readyState !== 'loading') && catalogDone()) hide();
+    if (!done && loaded && catalogDone()) hide();
   }
 
-  if (!loaded) {
-    document.addEventListener('DOMContentLoaded', function () { check(); });
-    window.addEventListener('load', function () {
-      loaded = true;
-      check();
-    });
-  }
+  if (!loaded) window.addEventListener('load', function () {
+    loaded = true;
+    check();
+  });
   var checkTimer = setInterval(check, 120);
   setTimeout(function () {
     clearInterval(checkTimer);

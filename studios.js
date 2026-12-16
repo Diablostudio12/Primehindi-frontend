@@ -27,16 +27,18 @@
   }
   function rowHtml() {
     if (!studios.length) return '';
-    return '<section><div class="sh"><h2>Studios</h2></div><div class="stRow">' + studios.map(function (s) {
+    return '<section class="pn-sec ph-studios"><div class="pn-sh"><h2>Studios</h2></div><div class="stRow">' + studios.map(function (s) {
       return '<a class="stItem" href="#/studio/' + encodeURIComponent(s.slug) + '">' + logo(s) + '<span class="stName">' + esc(s.name) + '</span></a>';
     }).join('') + '</div></section>';
   }
 
+  window.__phStudiosRow = rowHtml;
   var origHome = V.home;
   V.home = function () {
     var h = origHome.apply(this, arguments), r = rowHtml();
-    if (!r) return h;
-    var i = h.indexOf('<section><div class="sh"><h2>Trending now</h2>');
+    if (!r || h.indexOf('ph-studios') >= 0) return h;
+    var marks = ['<section class="pn-sec"><div class="pn-sh"><h2>Top 10', '<section><div class="sh"><h2>Trending now</h2>'], i = -1;
+    for (var m = 0; m < marks.length && i < 0; m++) i = h.indexOf(marks[m]);
     return i < 0 ? h : h.slice(0, i) + r + h.slice(i);
   };
 

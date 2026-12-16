@@ -76,3 +76,18 @@
   new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
   scan();
 })();
+
+/* Fix: bulk episode uploader conflict check ignored season_number, so every existing episode counted as season 1 (false "Already exists"). */
+(function () {
+  'use strict';
+  function withSeason(e) { if (e && typeof e === 'object') e.seasonNumber = Number(e.season_number || e.seasonNumber) || 1; return e; }
+  try {
+    if (typeof normalizeEpisode === 'function' && !normalizeEpisode.__phSeason) {
+      var orig = normalizeEpisode;
+      var patched = function (e) { return withSeason(orig(e)); };
+      patched.__phSeason = true;
+      window.normalizeEpisode = patched;
+    }
+  } catch (err) {}
+  try { if (Array.isArray(episodes)) episodes.forEach(function (x) { if (x.season_number != null || x.seasonNumber != null) withSeason(x); }); } catch (err) {}
+})();

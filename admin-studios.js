@@ -43,7 +43,7 @@
   after.insertAdjacentElement('afterend', btn);
   var view = document.createElement('section');
   view.id = 'view-studios'; view.className = 'hidden';
-  view.innerHTML = '<div class="panel"><div class="panelHead"><div><h2>Studios</h2><p>Studios shown in the home page row. Studios cannot be deleted.</p></div><button class="btn" id="addStudioBtn">&#65291; Add studio</button></div><div id="studiosTable"></div></div>';
+  view.innerHTML = '<div class="panel"><div class="panelHead"><div><h2>Studios</h2><p>Manage partner studios and their public logos.</p></div><button class="btn" id="addStudioBtn">&#65291; Add studio</button></div><div id="studiosTable"></div></div>';
   main.appendChild(view);
 
   function renderList() {
@@ -52,7 +52,7 @@
     box.innerHTML = '<div class="tableWrap"><table><thead><tr><th>STUDIO</th><th>ANIME</th><th>ACTIONS</th></tr></thead><tbody>' +
       studios.map(function (s) {
         var img = s.logo_url ? '<img class="poster" style="border-radius:50%;width:44px;height:44px" src="' + esc(s.logo_url) + '" alt="" loading="lazy" onerror="this.hidden=true">' : '<div class="poster" style="border-radius:50%;width:44px;height:44px;display:grid;place-items:center">&#9678;</div>';
-        return '<tr><td data-label="STUDIO"><div class="itemCell">' + img + '<div><div class="itemTitle">' + esc(s.name) + '</div><div class="subline">' + esc(s.slug) + '</div></div></div></td><td data-label="ANIME">' + Number(s.anime_count || 0) + '</td><td data-label="ACTIONS"><button class="btn secondary small" data-edit-studio="' + Number(s.id) + '">Edit</button></td></tr>';
+        return '<tr><td data-label="STUDIO"><div class="itemCell">' + img + '<div><div class="itemTitle">' + esc(s.name) + '</div><div class="subline">' + esc(s.slug) + '</div></div></div></td><td data-label="ANIME">' + Number(s.anime_count || 0) + '</td><td data-label="ACTIONS"><button class="btn secondary small" data-edit-studio="' + Number(s.id) + '">Edit</button> <button class="btn danger small" data-delete-studio="' + Number(s.id) + '" aria-label="Delete ' + esc(s.name) + '">Delete</button></td></tr>';
       }).join('') + '</tbody></table></div>';
   }
   function loadList() { return fetchStudios().then(renderList).catch(function (e) { toast(e.message, true); }); }
@@ -87,6 +87,17 @@
   }
   $('addStudioBtn').addEventListener('click', function () { openStudioModal(null); });
   view.addEventListener('click', function (e) {
+    var del = e.target.closest('[data-delete-studio]');
+    if (del) {
+      var studio = studios.filter(function (x) { return String(x.id) === del.getAttribute('data-delete-studio'); })[0];
+      if (!studio) return;
+      if (!window.confirm('Delete studio “' + studio.name + '”? This removes only the studio record. Anime and episodes will remain.')) return;
+      del.disabled = true;
+      call('/admin/studios/' + studio.id, { method: 'DELETE' }).then(function () {
+        toast('Studio deleted'); return loadList();
+      }).catch(function (err) { toast(err.message, true); del.disabled = false; });
+      return;
+    }
     var t = e.target.closest('[data-edit-studio]'); if (!t) return;
     var s = studios.filter(function (x) { return String(x.id) === t.getAttribute('data-edit-studio'); })[0];
     if (s) openStudioModal(s);

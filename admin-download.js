@@ -69,3 +69,85 @@
     return prevFetch.call(window, input, init);
   };
 })();
+
+/* Admin: search bar above the anime picker in "Add episode" and "Bulk episode uploader". Additive; the original <select> stays the source of truth. */
+(function () {
+  'use strict';
+  if (window.__phAnimePickerSearch) return;
+  window.__phAnimePickerSearch = true;
+
+  function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, ''); }
+
+  function enhance(sel) {
+    if (!sel || sel.dataset.phSearch === '1') return;
+    sel.dataset.phSearch = '1';
+    var all = Array.prototype.map.call(sel.options, function (o) { return { value: o.value, text: o.textContent }; });
+
+    var box = document.createElement('div');
+    box.style.cssText = 'margin:0 0 8px';
+    var input = document.createElement('input');
+    input.type = 'search';
+    input.className = 'search';
+    input.placeholder = 'Search anime by name or ID…';
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('aria-label', 'Search anime');
+    input.style.cssText = 'width:100%;box-sizing:border-box;min-height:44px';
+    var info = document.createElement('div');
+    info.style.cssText = 'font-size:12px;color:#9eacc5;margin-top:4px;min-height:14px';
+    box.appendChild(input);
+    box.appendChild(info);
+    sel.parentNode.insertBefore(box, sel);
+
+    function render(list, keep) {
+      sel.innerHTML = '';
+      if (!list.length) {
+        var none = document.createElement('option');
+        none.value = '';
+        none.textContent = 'No anime found';
+        none.disabled = true;
+        none.selected = true;
+        sel.appendChild(none);
+        return;
+      }
+      list.forEach(function (it) {
+        var o = document.createElement('option');
+        o.value = it.value;
+        o.textContent = it.text;
+        sel.appendChild(o);
+      });
+      var has = list.some(function (it) { return it.value === keep; });
+      sel.value = has ? keep : list[0].value;
+    }
+
+    function run() {
+      var q = norm(input.value);
+      var raw = input.value.trim();
+      var keep = sel.value;
+      var list = !q ? all : all.filter(function (it) {
+        return norm(it.text).indexOf(q) !== -1 || it.value === raw;
+      });
+      render(list, keep);
+      if (q) {
+        info.textContent = list.length + ' of ' + all.length + ' matches';
+        if (list.length > 1) sel.size = Math.min(6, list.length); else sel.removeAttribute('size');
+      } else {
+        info.textContent = '';
+        sel.removeAttribute('size');
+      }
+      if (sel.value !== keep) sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    input.addEventListener('input', run);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    });
+    sel.addEventListener('change', function () { if (sel.size > 1) sel.removeAttribute('size'); });
+  }
+
+  function check() {
+    enhance(document.getElementById('bulkAnime'));
+    enhance(document.querySelector('#episodeForm select[name="animeId"]'));
+  }
+  new MutationObserver(check).observe(document.documentElement, { childList: true, subtree: true });
+  check();
+})();
