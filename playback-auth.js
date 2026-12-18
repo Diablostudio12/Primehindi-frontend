@@ -3,7 +3,6 @@
   'use strict';
   const PENDING_KEY = 'primeHindiPendingPlayback';
   const TOKEN_KEY = 'pdi_stream_token';
-  const LANGUAGE_KEY = 'primeHindiAudioLanguage';
   let requestSerial = 0;
 
   function currentWatch() {
@@ -53,40 +52,21 @@
   }
 
   function getSources(data) {
+    if (data.videoUrl) {
+      const unpacked = unpackUrl(data.videoUrl);
+      return [{ name: 'Primary server', sourceMirror: '', linkType: '', url: unpacked.url, playerMode: unpacked.mode }];
+    }
     const stored = Array.isArray(data.videoSources) ? data.videoSources : [];
     const first = stored.find(source => source && typeof source.url === 'string' && source.url.trim());
-    if (first) {
-      const unpacked = unpackUrl(first.url, first.playerMode);
-      return [{
-        name: String(first.name || first.serverName || first.sourceMirror || first.linkType || 'Primary server'),
-        sourceMirror: String(first.sourceMirror || ''),
-        linkType: String(first.linkType || ''),
-        url: unpacked.url,
-        playerMode: unpacked.mode
-      }];
-    }
-    if (!data.videoUrl) return [];
-    const unpacked = unpackUrl(data.videoUrl);
-    return [{ name: 'Primary server', sourceMirror: '', linkType: '', url: unpacked.url, playerMode: unpacked.mode }];
-  }
-
-  function addControlStyles() {
-    if (document.getElementById('phAudioControlsStyle')) return;
-    const style = document.createElement('style');
-    style.id = 'phAudioControlsStyle';
-    style.textContent = '.ph-audio-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0 14px;padding:12px 14px;border:1px solid #293344;border-radius:10px;background:#111923;color:#e7edf6}.ph-audio-controls label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#aebbd0}.ph-audio-controls select{min-width:140px;max-width:100%;min-height:38px;padding:7px 10px;border:1px solid #34445a;border-radius:7px;background:#0b111a;color:#f4f7fb}.ph-audio-controls .ph-source-meta{font-size:12px;color:#8998ad;overflow-wrap:anywhere}@media(max-width:560px){.ph-audio-controls{align-items:stretch}.ph-audio-controls label{width:100%;justify-content:space-between}.ph-audio-controls select{flex:1;min-width:0}}';
-    document.head.appendChild(style);
-  }
-
-  function getControls(player) {
-    let controls = player.parentElement?.querySelector(':scope > .ph-audio-controls');
-    if (!controls) {
-      controls = document.createElement('div');
-      controls.className = 'ph-audio-controls';
-      controls.setAttribute('aria-label', 'Audio language and video server');
-      player.insertAdjacentElement('afterend', controls);
-    }
-    return controls;
+    if (!first) return [];
+    const unpacked = unpackUrl(first.url, first.playerMode);
+    return [{
+      name: String(first.name || first.serverName || first.sourceMirror || first.linkType || 'Primary server'),
+      sourceMirror: String(first.sourceMirror || ''),
+      linkType: String(first.linkType || ''),
+      url: unpacked.url,
+      playerMode: unpacked.mode
+    }];
   }
 
   function updateReportEpisode(episode) {
