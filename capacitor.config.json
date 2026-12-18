@@ -1,0 +1,23 @@
+{
+  "appId": "com.primordialdubbers.primehindi",
+  "appName": "Prime Hindi",
+  "webDir": "www",
+  "server": {
+    "url": "https://primehindi.ample.run",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0A0D14"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#0A0D14",
+      "showSpinner": false
+    }
+  }
+}

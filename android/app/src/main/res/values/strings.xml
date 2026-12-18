@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Prime Hindi</string>
+    <string name="title_activity_main">Prime Hindi</string>
+    <string name="package_name">com.primordialdubbers.primehindi</string>
+    <string name="custom_url_scheme">com.primordialdubbers.primehindi</string>
+</resources>
