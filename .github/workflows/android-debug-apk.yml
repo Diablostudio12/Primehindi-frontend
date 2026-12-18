@@ -5,17 +5,18 @@ on:
   push:
     branches:
       - feature/android-app-capacitor
-    paths:
-      - 'capacitor.config.json'
-      - 'www/**'
-      - '.github/workflows/android-debug-apk.yml'
 
 permissions:
   contents: read
 
+concurrency:
+  group: prime-hindi-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -28,18 +29,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Install Capacitor tooling without changing website dependencies
-        run: npm install --no-save @capacitor/cli @capacitor/core @capacitor/android
-      - name: Generate Android project
+      - name: Install Android tooling dependencies
+        run: npm install --no-save --package-lock=false @capacitor/cli@^8 @capacitor/core@^8 @capacitor/android@^8 @capacitor/app@^8 @capacitor/status-bar@^8 @capacitor/splash-screen@^8
+      - name: Generate native Android project
         run: npx cap add android
-      - name: Sync Android project
+      - name: Sync Capacitor project
         run: npx cap sync android
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleDebug
-      - name: Upload APK artifact
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Verify APK
+        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: prime-hindi-debug-apk
+          name: prime-hindi-android-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
