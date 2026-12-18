@@ -5,9 +5,14 @@ on:
   push:
     branches:
       - feature/android-app-capacitor
+    paths:
+      - 'capacitor.config.json'
+      - 'www/**'
+      - 'ANDROID_APP_README.md'
+      - '.github/workflows/android-debug-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: prime-hindi-android-${{ github.ref }}
@@ -35,6 +40,15 @@ jobs:
         run: npx cap add android
       - name: Sync Capacitor project
         run: npx cap sync android
+      - name: Save native Android project in this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(android): add generated native Android project"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: Build debug APK
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug
