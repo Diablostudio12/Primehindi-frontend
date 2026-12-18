@@ -1,0 +1,12 @@
+{
+  "appId": "com.primordialdubbers.primehindi",
+  "appName": "Prime Hindi",
+  "webDir": "www",
+  "server": {
+    "url": "https://primehindi.ample.run",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
