@@ -52,12 +52,12 @@
   }
 
   function getSources(data) {
-    if (data.videoUrl) {
-      const unpacked = unpackUrl(data.videoUrl);
-      return [{ name: 'Primary server', sourceMirror: '', linkType: '', url: unpacked.url, playerMode: unpacked.mode }];
-    }
     const stored = Array.isArray(data.videoSources) ? data.videoSources : [];
     const first = stored.find(source => source && typeof source.url === 'string' && source.url.trim());
+    if (data.videoUrl) {
+      const unpacked = unpackUrl(data.videoUrl, first?.playerMode);
+      return [{ name: 'Primary server', sourceMirror: '', linkType: '', url: unpacked.url, playerMode: unpacked.mode }];
+    }
     if (!first) return [];
     const unpacked = unpackUrl(first.url, first.playerMode);
     return [{
